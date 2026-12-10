@@ -41,27 +41,45 @@ class QuotaManager {
   int _effectiveLimit(ModelQuota m) =>
       (m.dailyLimit - _config.safetyMargin).clamp(1, m.dailyLimit);
 
-  Future<int> used(String model) => _usage.count(today, model);
+  /// Имя счётчика: у каждого ключа свой лимит. Пустой keyId — ключ из
+  /// сборки (старый формат счётчика).
+  static String slot(String model, String keyId) =>
+      keyId.isEmpty ? model : '$model|$keyId';
 
-  Future<int> remaining(ModelQuota m) async =>
-      (_effectiveLimit(m) - await used(m.name)).clamp(0, m.dailyLimit);
+  Future<int> used(String model, {String keyId = ''}) =>
+      _usage.count(today, slot(model, keyId));
 
-  /// Модели, у которых ещё есть лимит, в порядке приоритета.
-  Future<List<ModelQuota>> available() async {
+  Future<int> remaining(ModelQuota m, {String keyId = ''}) async =>
+      (_effectiveLimit(m) - await used(m.name, keyId: keyId))
+          .clamp(0, m.dailyLimit);
+
+  /// Модели, у которых ещё есть лимит (у данного ключа), по приоритету.
+  Future<List<ModelQuota>> available({String keyId = ''}) async {
     final out = <ModelQuota>[];
     for (final m in _config.models) {
-      if (await remaining(m) > 0) out.add(m);
+      if (await remaining(m, keyId: keyId) > 0) out.add(m);
     }
     return out;
   }
 
-  Future<void> recordSuccess(String model) => _usage.increment(today, model);
+  Future<void> recordSuccess(String model, {String keyId = ''}) =>
+      _usage.increment(today, slot(model, keyId));
 
   /// Сервер сказал, что дневной лимит кончился.
-  Future<void> markExhausted(ModelQuota m) =>
-      _usage.setAtLeast(today, m.name, _effectiveLimit(m));
+  Future<void> markExhausted(ModelQuota m, {String keyId = ''}) =>
+      _usage.setAtLeast(today, slot(m.name, keyId), _effectiveLimit(m));
 
-  Future<Map<String, int>> remainingByModel() async => {
-        for (final m in _config.models) m.name: await remaining(m),
-      };
+  /// Сколько ответов осталось по каждой модели, сумма по всем ключам.
+  Future<Map<String, int>> remainingByModel(
+      {List<String> keyIds = const ['']}) async {
+    final out = <String, int>{};
+    for (final m in _config.models) {
+      var sum = 0;
+      for (final id in keyIds) {
+        sum += await remaining(m, keyId: id);
+      }
+      out[m.name] = sum;
+    }
+    return out;
+  }
 }

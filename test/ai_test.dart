@@ -9,6 +9,9 @@ import 'package:weightloss/services/ai/media_preparer.dart';
 import 'package:weightloss/services/ai/model_router.dart';
 import 'package:weightloss/services/ai/quota_manager.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:weightloss/services/ai/key_store.dart';
+
 import 'helpers.dart';
 
 class FakeTransport implements ModelTransport {
@@ -20,7 +23,8 @@ class FakeTransport implements ModelTransport {
       {required String model,
       required String system,
       required List<ChatTurn> turns,
-      List<Attachment> attachments = const []}) async {
+      List<Attachment> attachments = const [],
+      String? apiKey}) async {
     calls.add(model);
     final b = behaviour[model] ?? '{"reply":"ok from $model"}';
     if (b is AiException) throw b;
@@ -29,6 +33,7 @@ class FakeTransport implements ModelTransport {
 }
 
 void main() {
+  multiKeyTests();
   const cfg = AiConfig(
     apiKey: 'test-key',
     models: [
@@ -76,14 +81,14 @@ void main() {
     expect(tr.calls.where((c) => c == 'm1').length, 10);
   });
 
-  test('лимит кончился у обеих: честная ошибка, к сети не ходим', () async {
+  test('лимит кончился у обеих моделей: честная ошибка, к сети не ходим', () async {
     for (var i = 0; i < 20; i++) {
       await ask();
     }
     final before = tr.calls.length;
     await expectLater(ask(), throwsA(isA<AiLimitReached>()));
     expect(tr.calls.length, before);
-    expect(const AiLimitReached().userMessage, contains('обеих'));
+    expect(const AiLimitReached().userMessage, contains('всех ключей'));
   });
 
   test('сервер ответил 429 «в день»: модель помечается исчерпанной, идём на вторую',
@@ -232,4 +237,81 @@ void main() {
       expect((await env.profiles.getDietPlan()), isNotNull);
     });
   });
+}
+
+void multiKeyTests() {
+  const cfg = AiConfig(
+    apiKey: '',
+    models: [ModelQuota(name: 'm1', dailyLimit: 2)],
+    safetyMargin: 0,
+  );
+  late Env env;
+  late KeyStore ks;
+  late _KeyTransport tr;
+  late ModelRouter router;
+  late QuotaManager quota;
+  final clock = DateTime.utc(2026, 3, 10, 20);
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    env = Env(clock);
+    ks = KeyStore();
+    await ks.add(['A' * 24, 'B' * 24]);
+    tr = _KeyTransport();
+    quota = QuotaManager(UsageRepository(env.db), cfg, clock: () => clock);
+    router = ModelRouter(tr, quota, cfg, keys: ks);
+  });
+  tearDown(() => env.close());
+
+  Future<RoutedResult> ask() =>
+      router.generate(system: 's', turns: const [ChatTurn('user', 'hi')]);
+
+  test('ключи делят нагрузку и суммируют лимит', () async {
+    for (var i = 0; i < 4; i++) {
+      await ask();
+    }
+    expect(tr.keys.toSet(), {'A' * 24, 'B' * 24});
+    await expectLater(ask(), throwsA(isA<AiLimitReached>()));
+  });
+
+  test('плохой ключ пропускается, ответ даёт следующий', () async {
+    tr.bad.add('A' * 24);
+    for (var i = 0; i < 2; i++) {
+      await ask();
+    }
+    expect(tr.keys, ['B' * 24, 'B' * 24]);
+    expect(router.badKeys, contains('A' * 24));
+  });
+
+  test('все ключи плохие: AiBadKey', () async {
+    tr.bad.addAll(['A' * 24, 'B' * 24]);
+    await expectLater(ask(), throwsA(isA<AiBadKey>()));
+    await expectLater(ask(), throwsA(isA<AiBadKey>()));
+  });
+
+  test('парсинг ключей из текста', () {
+    final k = KeyStore.parse('AIzaSyAAAAAAAAAAAAAAAAAAAA, короткий\nAIzaSyBBBBBBBBBBBBBBBBBBBB AIzaSyAAAAAAAAAAAAAAAAAAAA');
+    expect(k.length, 2);
+  });
+
+  test('без ключей: AiNoKey', () async {
+    await ks.clear();
+    await expectLater(ask(), throwsA(isA<AiNoKey>()));
+  });
+}
+
+class _KeyTransport implements ModelTransport {
+  final keys = <String>[];
+  final bad = <String>{};
+  @override
+  Future<String> generate(
+      {required String model,
+      required String system,
+      required List<ChatTurn> turns,
+      List<Attachment> attachments = const [],
+      String? apiKey}) async {
+    if (bad.contains(apiKey)) throw const AiBadKey();
+    keys.add(apiKey!);
+    return '{"reply":"ok"}';
+  }
 }

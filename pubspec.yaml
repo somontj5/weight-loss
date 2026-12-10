@@ -41,7 +41,6 @@ dependencies:
   path_provider: ^2.1.5
   http: 1.5.0
   shared_preferences: 2.5.3
-  wakelock_plus: ^1.2.8
   drift: ^2.28.0
   sqlite3_flutter_libs: ^0.5.0
   path: ^1.9.0
@@ -76,9 +75,6 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  assets:
-    - assets/audio/
-    - assets/data/
 
   fonts:
     - family: Nunito

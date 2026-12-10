@@ -4,7 +4,7 @@ import 'package:weightloss/ui/nav.dart';
 import 'package:weightloss/ui/theme/app_theme.dart';
 import 'package:weightloss/ui/screens/chat_screen.dart';
 import 'package:weightloss/ui/screens/ration_screen.dart';
-import 'package:weightloss/ui/screens/workout_screen.dart';
+import 'package:weightloss/ui/screens/workout_log_screen.dart';
 
 /// Нижняя навигация. Сейчас два раздела: чат с Фитти и тренировки.
 /// «Диетолог» и «Зрение» добавятся сюда же отдельными вкладками.
@@ -41,7 +41,7 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [ChatScreen(), WorkoutScreen(), RationScreen()],
+        children: const [ChatScreen(), WorkoutLogScreen(), RationScreen()],
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
@@ -63,7 +63,7 @@ class _HomeShellState extends State<HomeShell> {
                 const SizedBox(width: 8),
                 _NavItem(
                   icon: Icons.fitness_center_rounded,
-                  label: 'Тренировка',
+                  label: 'Тренировки',
                   selected: _index == 1,
                   onTap: () => setState(() => _index = homeTab.value = 1),
                 ),

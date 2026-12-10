@@ -7,7 +7,7 @@ import 'package:weightloss/domain/notifications/notification_models.dart';
 import 'package:weightloss/domain/notifications/notification_service.dart';
 import 'package:weightloss/ui/providers/app_state.dart';
 import 'package:weightloss/ui/providers/chat_provider.dart';
-import 'package:weightloss/ui/providers/workout_hub.dart';
+import 'package:weightloss/services/ai/key_store.dart';
 import 'package:weightloss/ui/screens/profile_edit_screen.dart';
 import 'package:weightloss/ui/theme/app_theme.dart';
 
@@ -60,8 +60,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _loadQuota() async {
     final app = context.read<AppState>();
-    if (!app.deps.aiConfig.hasKey) return;
-    final q = await app.deps.quota.remainingByModel();
+    final keys = app.deps.router.allKeys();
+    if (keys.isEmpty) {
+      if (mounted) setState(() => _quota = null);
+      return;
+    }
+    final q = await app.deps.quota
+        .remainingByModel(keyIds: [for (final k in keys) k.id]);
     if (mounted) setState(() => _quota = q);
   }
 
@@ -119,12 +124,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _busy = true);
     final app = context.read<AppState>();
     final chat = context.read<ChatProvider>();
-    final hub = context.read<WorkoutHub>();
     final nav = Navigator.of(context);
     try {
       await app.wipeAll();
       chat.reset();
-      await hub.resetAll();
       if (nav.mounted) nav.popUntil((r) => r.isFirst);
     } catch (_) {
       _toast('Не удалось удалить данные');
@@ -134,7 +137,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _editProfile() async {
     final app = context.read<AppState>();
-    final hub = context.read<WorkoutHub>();
     final initial = app.profile;
     if (initial == null) return;
     final res = await Navigator.of(context).push<bool>(
@@ -146,8 +148,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
     if (res == true) {
-      final p = app.profile;
-      if (p != null) hub.syncFromProfile(p);
       _toast('Данные обновлены, норма пересчитана');
     }
   }
@@ -157,7 +157,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final app = context.watch<AppState>();
     final plan = app.plan;
     final p = app.profile;
-    final demo = !app.deps.aiConfig.hasKey;
+    final keyList = app.deps.router.allKeys();
+    final demo = keyList.isEmpty;
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
@@ -312,8 +313,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 6),
               Text(
                 demo
-                    ? 'Демо-режим: ключ Gemini не подключён, Фитти отвечает заготовками.'
-                    : 'Подключён Gemini. Осталось ответов на сегодня:',
+                    ? 'Демо-режим: ключ Gemini не добавлен, Фитти отвечает заготовками. Добавь ключ ниже (бесплатно в aistudio.google.com).'
+                    : 'Ключей: ${keyList.length}. Чем больше ключей, тем больше суммарный лимит. Осталось ответов на сегодня:',
                 style: const TextStyle(
                   fontSize: 14,
                   height: 1.35,
@@ -343,11 +344,119 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ],
                     ),
                   ),
+              const SizedBox(height: 12),
+              for (final k in app.deps.keys.keys)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.key_rounded,
+                          size: 18, color: AppColors.textSoft),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          k.masked,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: 'Удалить ключ',
+                        onPressed: () async {
+                          await app.deps.keys.remove(k.secret);
+                          await _loadQuota();
+                          if (mounted) setState(() {});
+                        },
+                        icon: const Icon(Icons.close_rounded,
+                            color: AppColors.danger),
+                      ),
+                    ],
+                  ),
+                ),
+              _Btn(
+                'Добавить ключи Gemini',
+                Icons.vpn_key_rounded,
+                _addKeys,
+                enabled: !_busy,
+              ),
             ],
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _addKeys() async {
+    final app = context.read<AppState>();
+    final c = TextEditingController();
+    final text = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Ключи Gemini'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Вставь один или несколько ключей: каждый с новой строки или через пробел. У каждого ключа свой дневной лимит, они складываются.',
+              style: TextStyle(fontSize: 13),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: c,
+              minLines: 3,
+              maxLines: 8,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: const InputDecoration(
+                hintText: 'AIzaSy...',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('Отмена')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, c.text),
+              child: const Text('Проверить и добавить')),
+        ],
+      ),
+    );
+    c.dispose();
+    if (text == null || !mounted) return;
+    final found = KeyStore.parse(text);
+    if (found.isEmpty) {
+      _toast('Ключи не найдены в тексте');
+      return;
+    }
+    setState(() => _busy = true);
+    final good = <String>[];
+    var bad = 0;
+    var unknown = 0;
+    for (final k in found) {
+      final r = await KeyStore.validate(k);
+      if (r == true) {
+        good.add(k);
+      } else if (r == false) {
+        bad++;
+      } else {
+        // сеть не дала проверить: ключ сохраняем, проверится при ответе
+        good.add(k);
+        unknown++;
+      }
+    }
+    final added = await app.deps.keys.add(good);
+    await _loadQuota();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    _toast([
+      'Добавлено: $added',
+      if (good.length > added) 'уже были: ${good.length - added}',
+      if (bad > 0) 'не подошло: $bad',
+      if (unknown > 0) 'без проверки (нет сети): $unknown',
+    ].join(', '));
   }
 }
 

@@ -17,6 +17,7 @@ abstract class ModelTransport {
     required String system,
     required List<ChatTurn> turns,
     List<Attachment> attachments = const [],
+    String? apiKey,
   });
 }
 
@@ -35,8 +36,10 @@ class GeminiClient implements ModelTransport {
     required String system,
     required List<ChatTurn> turns,
     List<Attachment> attachments = const [],
+    String? apiKey,
   }) async {
-    if (!_config.hasKey) throw const AiNoKey();
+    final key = (apiKey ?? _config.apiKey).trim();
+    if (key.isEmpty) throw const AiNoKey();
 
     final uri = Uri.parse('${_config.baseUrl}/models/$model:generateContent');
     final body = jsonEncode(buildBody(system, turns, attachments));
@@ -48,7 +51,7 @@ class GeminiClient implements ModelTransport {
           .post(uri,
               headers: {
                 'Content-Type': 'application/json',
-                'x-goog-api-key': _config.apiKey,
+                'x-goog-api-key': key,
               },
               body: body)
           .timeout(_config.timeout);

@@ -25,7 +25,8 @@ class Scripted implements ModelTransport {
       {required String model,
       required String system,
       required List<ChatTurn> turns,
-      List<Attachment> attachments = const []}) async {
+      List<Attachment> attachments = const [],
+      String? apiKey}) async {
     calls++;
     systems.add(system);
     final a = answer;

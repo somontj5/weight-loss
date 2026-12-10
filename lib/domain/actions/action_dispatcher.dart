@@ -69,7 +69,6 @@ class ActionDispatcher {
 
   /// Типы действий частей 2Б/3: пока принимаются и игнорируются.
   static const deferredTypes = {
-    'plan_workout',
     'schedule_notification',
     'cancel_notification',
     'coach_plan',

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:weightloss/data/exercise_catalog.dart';
 import 'package:provider/provider.dart';
 import 'package:weightloss/app_deps.dart';
 import 'package:weightloss/services/ai/fitty_persona.dart';
 import 'package:weightloss/ui/providers/app_state.dart';
 import 'package:weightloss/ui/providers/chat_provider.dart';
-import 'package:weightloss/ui/providers/workout_hub.dart';
 import 'package:weightloss/ui/screens/home_shell.dart';
 import 'package:weightloss/ui/screens/onboarding_screen.dart';
 import 'package:weightloss/services/audio_playback.dart';
@@ -42,7 +40,6 @@ class FittyApp extends StatelessWidget {
           create: (_) => ChatProvider(deps.chat, deps.conversation)..load(),
         ),
         ChangeNotifierProvider(create: (_) => AudioPlayback()),
-        ChangeNotifierProvider(create: (_) => WorkoutHub()..load()),
       ],
       child: MaterialApp(
         title: 'FITTY',
@@ -69,12 +66,8 @@ class _RootState extends State<_Root> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final app = context.read<AppState>();
-      final hub = context.read<WorkoutHub>();
-      await _loadCatalog();
+      await app.deps.keys.load();
       await app.load();
-      if (app.profile != null) hub.syncFromProfile(app.profile!);
-      hub.attachCoach(app.deps.coach);
-      await app.deps.coach.maintain();
       app.deps.ration.maintain();
       await _initNotifications();
     });
@@ -91,20 +84,8 @@ class _RootState extends State<_Root> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed && mounted) {
       // новый день, изменённая запись еды: расписание обновляем
       final deps = context.read<AppState>().deps;
-      deps.coach.maintain().then((_) => deps.notifications.reschedule());
+      deps.notifications.reschedule();
       deps.ration.maintain();
-    }
-  }
-
-  /// Каталог упражнений: встроенные + assets/data/exercises.json.
-  /// Битый или отсутствующий файл не мешает запуску.
-  Future<void> _loadCatalog() async {
-    try {
-      ExerciseCatalog.load(
-        await rootBundle.loadString('assets/data/exercises.json'),
-      );
-    } catch (_) {
-      ExerciseCatalog.load(null);
     }
   }
 
@@ -137,7 +118,6 @@ class _RootState extends State<_Root> with WidgetsBindingObserver {
         key: const ValueKey('onboarding'),
         onDone: (profile, norm, weeks) async {
           final chat = context.read<ChatProvider>();
-          context.read<WorkoutHub>().syncFromProfile(profile);
           final notif = context.read<AppState>().deps.notifications;
           await chat.postFitty(
             FittyPersona.welcome(

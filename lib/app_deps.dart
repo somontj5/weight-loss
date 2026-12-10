@@ -1,8 +1,4 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:weightloss/config/ai_config.dart';
-import 'package:weightloss/domain/notifications/notification_planner.dart';
 import 'package:weightloss/config/context_config.dart';
 import 'package:weightloss/data/db/app_database.dart';
 import 'package:weightloss/data/db/connection.dart';
@@ -22,10 +18,8 @@ import 'package:weightloss/domain/actions/notification_handlers.dart';
 import 'package:weightloss/domain/notifications/notification_gateway.dart';
 import 'package:weightloss/domain/notifications/notification_models.dart' show PlanInput;
 import 'package:weightloss/domain/notifications/notification_service.dart';
-import 'package:weightloss/data/repositories/workout_repository_impl.dart';
-import 'package:weightloss/domain/actions/plan_workout_handler.dart';
-import 'package:weightloss/domain/coach/coach_service.dart';
-import 'package:weightloss/domain/coach/workout_repository.dart';
+import 'package:weightloss/domain/workouts/workout_log.dart';
+import 'package:weightloss/services/ai/key_store.dart';
 import 'package:weightloss/services/local_notification_gateway.dart';
 import 'package:weightloss/domain/diary/diary_calc.dart';
 import 'package:weightloss/domain/diary/diary_service.dart';
@@ -52,11 +46,13 @@ class AppDeps {
     this.aiConfig,
     this.contextConfig, [
     NotificationGateway? gateway,
+    KeyStore? keyStore,
   ]) {
     profiles = ProfileRepositoryImpl(db);
     memoryRepo = MemoryRepositoryImpl(db);
     conversation = ConversationRepositoryImpl(db);
     final usage = UsageRepository(db);
+    keys = keyStore ?? KeyStore();
     quota = QuotaManager(usage, aiConfig);
     memoryService = MemoryService(memoryRepo);
     exporter = DataExportService(db);
@@ -80,29 +76,7 @@ class AppDeps {
       profiles: profiles,
       diary: diary,
     );
-    workoutRepo = WorkoutRepositoryImpl(db);
-    coach = CoachService(
-      profiles: profiles,
-      diary: diary,
-      memory: memoryRepo,
-      workouts: workoutRepo,
-      onChanged: notifications.reschedule,
-      quietRange: () async =>
-          NotificationPlanner.quietRange(await notifications.buildInput()),
-      onlineProbe: () async {
-        if (!aiConfig.hasKey || kIsWeb) return false;
-        try {
-          final r = await InternetAddress.lookup(
-            'generativelanguage.googleapis.com',
-          ).timeout(const Duration(seconds: 3));
-          return r.isNotEmpty;
-        } catch (_) {
-          return false;
-        }
-      },
-    );
-    notifications.plannedWorkouts = () =>
-        workoutRepo.plannedTimes(DateTime.now());
+    workoutLog = WorkoutLog(db, profiles);
     mealPlanRepo = MealPlanRepositoryImpl(db);
     ration = RationService(
       repo: mealPlanRepo,
@@ -165,7 +139,7 @@ class AppDeps {
         UpdateWeightHandler(weight),
         SetActivityHandler(profileService),
         ScheduleNotificationHandler(notifications, schedule),
-        PlanWorkoutHandler(coach),
+        LogWorkoutHandler(workoutLog),
       ],
     );
 
@@ -174,21 +148,20 @@ class AppDeps {
       memory: memoryRepo,
       conversation: conversation,
       diary: diarySource,
-      workouts: DbWorkoutHistorySource(workoutRepo),
+      workouts: DbWorkoutHistorySource(workoutLog),
       rationBlock: ration.block,
       weightBlock: weight.block,
       config: contextConfig,
     );
-    router = ModelRouter(GeminiClient(aiConfig), quota, aiConfig);
+    router = ModelRouter(GeminiClient(aiConfig), quota, aiConfig, keys: keys);
     chat = ChatService(
       assembler: assembler,
       router: router,
       dispatcher: dispatcher,
       calc: diaryCalc,
       onScheduleDirty: notifications.reschedule,
-      coachBlock: coach.block,
+      coachBlock: workoutLog.block,
       afterReply: weight.commitAsked,
-      onAiStatus: (ok) => coach.aiOnline = ok,
       conversation: conversation,
       aiConfig: aiConfig,
       contextConfig: contextConfig,
@@ -199,11 +172,13 @@ class AppDeps {
     AiConfig aiConfig = AiConfig.defaults,
     ContextConfig contextConfig = ContextConfig.defaults,
     NotificationGateway? gateway,
+    KeyStore? keyStore,
   }) => AppDeps._(
     AppDatabase(openDeviceDatabase()),
     aiConfig,
     contextConfig,
     gateway,
+    keyStore,
   );
 
   final AppDatabase db;
@@ -222,8 +197,8 @@ class AppDeps {
   late final DbDiarySource diarySource;
   late final DiaryCalc diaryCalc;
   late final NotificationService notifications;
-  late final WorkoutRepository workoutRepo;
-  late final CoachService coach;
+  late final KeyStore keys;
+  late final WorkoutLog workoutLog;
   late final MealPlanRepository mealPlanRepo;
   late final RationService ration;
   late final WeightService weight;

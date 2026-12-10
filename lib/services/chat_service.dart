@@ -86,7 +86,7 @@ class ChatService {
   final DemoResponder demo;
   final DateTime Function() _clock;
 
-  bool get demoMode => !aiConfig.hasKey;
+  bool get demoMode => !router.hasKey;
 
   Future<ChatReply> respond({
     required int userMessageId,
@@ -102,7 +102,7 @@ class ChatService {
         audioDuration: audio,
       );
       return ChatReply(
-        text: '$t\n\n(Демо-режим: ключ Gemini не подключён.)',
+        text: '$t\n\n(Демо-режим: добавь ключ Gemini в настройках, значок шестерёнки вверху чата.)',
         notice: true,
       );
     }

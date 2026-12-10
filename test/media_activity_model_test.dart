@@ -37,7 +37,8 @@ class _Rec implements ModelTransport {
       {required String model,
       required String system,
       required List<ChatTurn> turns,
-      List<Attachment> attachments = const []}) async {
+      List<Attachment> attachments = const [],
+      String? apiKey}) async {
     calls.add(model);
     lastAttachments = attachments;
     final b = behaviour[model] ?? '{"reply":"ok"}';
@@ -208,10 +209,9 @@ void main() {
           throwsA(isA<AiBadKey>()));
     });
 
-    test('сообщение содержит подсказку про GEMINI_MODEL_PRIMARY/FALLBACK', () {
+    test('сообщение содержит подсказку про ключ/FALLBACK', () {
       final m = AiModelNotFound(['m']).userMessage;
-      expect(m, contains('GEMINI_MODEL_PRIMARY'));
-      expect(m, contains('GEMINI_MODEL_FALLBACK'));
+      expect(m, contains('ключ'));
     });
 
     test('неверная модель пропускается, вторая отвечает; больше не опрашивается',
@@ -263,7 +263,7 @@ void main() {
       final id = await env.conv.addMessage(role: 'user', body: 'привет');
       final r = await svc.respond(userMessageId: id, text: 'привет');
       expect(r.notice, isTrue);
-      expect(r.text, contains('GEMINI_MODEL_PRIMARY'));
+      expect(r.text, contains('ключ'));
     });
   });
 

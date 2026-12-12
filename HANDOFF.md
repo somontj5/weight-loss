@@ -13,7 +13,7 @@
 - В конце: собрать APK и положить в GitHub (somontj5/weight-loss, ветка main).
 
 ## Этапы
-- [ ] 1. Дизайн-система: палитра, тема, типографика, ограничение textScale, виджеты (FittyMark, FittyWordmark, FittyBanner)
+- [x] 1. Дизайн-система: палитра, тема, типографика, ограничение textScale, виджеты (FittyMark, FittyWordmark, FittyBanner)
 - [ ] 2. Слово "Fitty" везде (UI, промпты ИИ, уведомления, тесты, android label)
 - [ ] 3. Удаление эмодзи из UI и из ответов ИИ (промпт + фильтр)
 - [ ] 4. Уведомления: системные (новый канал, BigText, цвет, большая иконка) + плашки в приложении вместо SnackBar
@@ -28,4 +28,6 @@
 - Android-канал уведомлений неизменяем после создания, поэтому новый id: fitty_reminders_v2.
 
 ## Заметки
-(пусто)
+- Этап 1 готов: app_theme.dart (AppColors, AppFonts, clampTextScale 1.0..1.6), fitty_avatar.dart (FittyMark, FittyAvatar, FittyWordmark, FittyShape), fitty_banner.dart (FittyBanner, Toast.show вместо SnackBar).
+- Шрифты: Manrope (текст), Fraunces (только слово Fitty). Nunito удалён.
+- Старые цвета (primarySoft и т.д.) оставлены под теми же именами, экраны ещё надо пройти (этап 6).

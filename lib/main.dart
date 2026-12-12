@@ -18,7 +18,7 @@ void main() {
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
-      systemNavigationBarColor: Colors.white,
+      systemNavigationBarColor: AppColors.bg,
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
@@ -42,7 +42,8 @@ class FittyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AudioPlayback()),
       ],
       child: MaterialApp(
-        title: 'FITTY',
+        title: 'Fitty',
+        builder: clampTextScale,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         home: const _Root(),

@@ -35,13 +35,6 @@ class AppColors {
 class AppFonts {
   static const body = 'Manrope';
   static const display = 'Fraunces';
-
-  static const List<FontVariation> displayVariations = [
-    FontVariation('wght', 800),
-    FontVariation('opsz', 96),
-    FontVariation('SOFT', 100),
-    FontVariation('WONK', 0),
-  ];
 }
 
 class AppTheme {

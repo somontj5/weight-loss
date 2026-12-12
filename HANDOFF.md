@@ -36,3 +36,5 @@
 - Дальше: этап 5 (иконка скриптом tool/make_icon.py на PIL, из геометрии FittyShape), потом этап 4 (канал fitty_reminders_v2, BigText, цвет, large icon, small icon vector).
 - Этап 5 готов: tool/make_icon.py рисует все иконки (запуск: python3 tool/make_icon.py), adaptive icon xml, ic_stat_fitty, ic_large_fitty, colors.xml, raw/keep.xml.
 - Этап 4: local_notification_gateway.dart: канал fitty_reminders_v2 (high), BigTextStyle, цвет, большой значок.
+- Шрифты теперь статические (fontTools instancer): Manrope-Medium/SemiBold/Bold/ExtraBold, Fraunces-Wordmark. Переменные шрифты на Android ненадёжны.
+- tool/preview/preview_test.dart рисует PNG превью в /tmp/fitty_preview (запуск: LD_LIBRARY_PATH=/home/user/sqlite_lib flutter test tool/preview/preview_test.dart).

@@ -152,7 +152,6 @@ class FittyWordmark extends StatelessWidget {
             maxLines: 1,
             style: TextStyle(
               fontFamily: AppFonts.display,
-              fontVariations: AppFonts.displayVariations,
               fontWeight: FontWeight.w800,
               fontSize: size,
               height: 1.0,

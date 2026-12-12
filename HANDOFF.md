@@ -62,7 +62,7 @@
 - [x] D. Серия: сервис расчёта (день засчитан, если есть записи еды), виджет на экране чата/рациона, название без "дней подряд"
 - [x] E. Пропущенный день: действие ИИ записывает еду на прошлую дату; серия пересчитывается
 - [x] G. Виджет на рабочий стол Android (нативный, показывает курс)
-- [ ] F. Тесты, analyze, сборка APK, push
+- [x] F. Тесты, analyze, сборка APK, push
 
 ## Заметки 2
 - Этап A готов. Карта кода: промпт lib/services/ai/fitty_persona.dart; контекст lib/domain/context/context_assembler.dart (есть [СЕЙЧАС], [СЕГОДНЯ] со временем записей); код-блок lib/domain/diary/diary_calc.dart; ChatService (lib/services/chat_service.dart) добавляет блоки в system (calc.codeBlock, coachBlock); еда: lib/domain/diary/food_action.dart (FoodActionParser.parseTime: HH:MM только сегодня, <=3 суток назад) + diary_service.dart; дневник: DiaryRepository.between(from,to); сборка DI: lib/app_deps.dart; экраны: chat_screen.dart (шапка _Header), home_shell.dart (3 вкладки: Чат, Тренировки, Рацион); тексты уведомлений notification_texts.dart (openers обращаются на «Вы», надо «ты»); демо demo_responder.dart.
@@ -75,3 +75,5 @@
 - Осталось: G (виджет рабочего стола Android), проверка карточки при крупном шрифте (tool/preview/screens_test.dart), APK в dist/, push.
 - Этап G готов: нативный виджет рабочего стола (android/.../StreakWidget.kt, res/layout/streak_widget.xml, xml/streak_widget_info.xml, drawable/dot_*.xml, регистрация в AndroidManifest). Приложение шлёт дни с записями через MethodChannel 'fitty/widget' (lib/services/home_widget_bridge.dart, вызывается из StreakService.state), курс виджет считает сам. 204 теста зелёные, карточка проверена при шрифте до x3 (StreakCardView).
 - Осталось: сборка APK (flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64) -> dist/, commit, push. Не проверено на живом телефоне: виджет рабочего стола (нужна проверка человеком).
+- ВСЁ ГОТОВО. Этап F: 204 теста зелёные, APK собраны локально и лежат в dist/ (Fitty-arm64-v8a.apk для Redmi 8 Pro, Fitty-armeabi-v7a.apk для Redmi 9C), виджет есть в манифесте APK. Push в main сделан.
+- Не проверено на живом телефоне (нужен человек): виджет рабочего стола (добавить через долгое нажатие на экране -> Виджеты -> Fitty), как Fitty реально отвечает с новым характером на живой модели Gemini, системные уведомления.

@@ -56,11 +56,16 @@
 - Тесты: LD_LIBRARY_PATH=/home/user/sqlite_lib flutter test (в sandbox нужно создать /home/user/sqlite_lib с симлинком libsqlite3.so на системную libsqlite3.so.0).
 
 ## Этапы 2
-- [ ] A. Исследование кода: как хранятся записи дневника (время), контекст ИИ, промпт, действия (food_action)
+- [x] A. Исследование кода: как хранятся записи дневника (время), контекст ИИ, промпт, действия (food_action)
 - [ ] B. Время: в контекст ИИ - текущее время, время каждого приёма пищи, "сколько назад", последнее взвешивание/тренировка; в записях еды - точное время (в т.ч. "обедал в 14:00")
 - [ ] C. Строгий и человечный характер в fitty_persona.dart + demo_responder + тексты уведомлений
 - [ ] D. Серия: сервис расчёта (день засчитан, если есть записи еды), виджет на экране чата/рациона, название без "дней подряд"
 - [ ] E. Пропущенный день: действие ИИ записывает еду на прошлую дату; серия пересчитывается
+- [ ] G. Виджет на рабочий стол Android (нативный, показывает курс)
 - [ ] F. Тесты, analyze, сборка APK, push
 
 ## Заметки 2
+- Этап A готов. Карта кода: промпт lib/services/ai/fitty_persona.dart; контекст lib/domain/context/context_assembler.dart (есть [СЕЙЧАС], [СЕГОДНЯ] со временем записей); код-блок lib/domain/diary/diary_calc.dart; ChatService (lib/services/chat_service.dart) добавляет блоки в system (calc.codeBlock, coachBlock); еда: lib/domain/diary/food_action.dart (FoodActionParser.parseTime: HH:MM только сегодня, <=3 суток назад) + diary_service.dart; дневник: DiaryRepository.between(from,to); сборка DI: lib/app_deps.dart; экраны: chat_screen.dart (шапка _Header), home_shell.dart (3 вкладки: Чат, Тренировки, Рацион); тексты уведомлений notification_texts.dart (openers обращаются на «Вы», надо «ты»); демо demo_responder.dart.
+- Тесты в песочнице: ln -s /usr/lib/x86_64-linux-gnu/libsqlite3.so.0 /home/user/sqlite_lib/libsqlite3.so; LD_LIBRARY_PATH=/home/user/sqlite_lib flutter test (173 теста проходили на старте).
+- ПЛАН: B время -> C характер -> D серия (название «Курс», не «дней подряд») + виджет в чате -> E пропущенный день (log_food получает поле date; тап по пустому дню в виджете -> Fitty спрашивает про тот день) -> G виджет на рабочий стол Android (нативный AppWidgetProvider + SharedPreferences) -> F тесты, APK, push.
+- Решение: день засчитан, если в нём есть хотя бы одна запись еды. Если сегодня ещё пусто, курс не рвётся до конца дня.

@@ -11,6 +11,7 @@ import 'package:weightloss/domain/streak/streak_calc.dart';
 import 'package:weightloss/domain/streak/streak_service.dart';
 import 'package:weightloss/domain/time/time_block.dart';
 import 'package:weightloss/services/ai/fitty_persona.dart';
+import 'package:weightloss/services/home_widget_bridge.dart';
 import 'package:weightloss/services/ai/reply_parser.dart';
 import 'package:weightloss/ui/widgets/streak_card.dart';
 
@@ -329,6 +330,24 @@ void main() {
       expect(w, contains('курс'));
       expect(w.toLowerCase(), isNot(contains('подряд')));
       expect(w, isNot(contains('Вы ')));
+    });
+  });
+
+  group('виджет рабочего стола', () {
+    test('дни передаются номерами от 1970 года, без повторов, по порядку', () {
+      expect(HomeWidgetBridge.epochDay(DateTime(1970, 1, 2)), 1);
+      expect(HomeWidgetBridge.epochDay(DateTime(2026, 3, 10, 23, 59)),
+          HomeWidgetBridge.epochDay(DateTime(2026, 3, 10, 0, 1)));
+      final enc = HomeWidgetBridge.encodeDays(
+          [d(10), d(8, 9), d(10, 20), d(9)]);
+      final parts = enc.split(',').map(int.parse).toList();
+      expect(parts.length, 3);
+      expect(parts, [...parts]..sort());
+      expect(parts[2] - parts[0], 2);
+    });
+
+    test('вне Android ничего не падает', () async {
+      await HomeWidgetBridge.push({d(10)}, start: d(8));
     });
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:weightloss/domain/diary/diary_service.dart';
 import 'package:weightloss/domain/streak/streak_calc.dart';
+import 'package:weightloss/services/home_widget_bridge.dart';
 
 /// Достаёт дни с записями еды из дневника и считает «курс».
 class StreakService {
@@ -31,6 +32,8 @@ class StreakService {
     try {
       s = await startedAt?.call();
     } catch (_) {}
+    // Виджет на рабочем столе обновляется при каждом пересчёте.
+    HomeWidgetBridge.push(days, start: s);
     return StreakCalc.compute(days, now, startedAt: s);
   }
 

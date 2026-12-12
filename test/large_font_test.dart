@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weightloss/ui/theme/app_theme.dart';
 import 'package:weightloss/ui/widgets/fitty_avatar.dart';
+import 'package:weightloss/domain/streak/streak_calc.dart';
 import 'package:weightloss/ui/widgets/fitty_banner.dart';
+import 'package:weightloss/ui/widgets/streak_card.dart';
 import 'package:weightloss/util/plain_text.dart';
 
 Widget _host(Widget child, double scale, {double width = 360}) {
@@ -37,6 +39,32 @@ void main() {
         ),
       );
       expect(tester(t), isNull);
+    });
+
+    testWidgets('карточка Курс не ломается при шрифте x$scale', (t) async {
+      final now = DateTime(2026, 3, 10, 15);
+      final st = StreakCalc.compute({
+        DateTime(2026, 3, 6),
+        DateTime(2026, 3, 7),
+        DateTime(2026, 3, 8),
+        DateTime(2026, 3, 10),
+      }, now);
+      var tapped = 0;
+      await t.pumpWidget(
+        _host(
+          StreakCardView(
+            state: st,
+            onTapDay: (_) => tapped++,
+            onPickMissed: () {},
+          ),
+          scale,
+          width: 320,
+        ),
+      );
+      expect(tester(t), isNull);
+      expect(find.textContaining('Курс'), findsWidgets);
+      expect(find.text('Дописать пропущенный день'), findsOneWidget);
+      expect(tapped, 0);
     });
 
     testWidgets('шапка с логотипом при шрифте x$scale', (t) async {

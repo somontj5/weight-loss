@@ -62,8 +62,6 @@ class _StreakCardState extends State<StreakCard> {
     } catch (_) {}
   }
 
-  static const _wdShort = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-
   Future<void> _tellAbout(DateTime day) async {
     final chat = _chat;
     if (chat == null) return;
@@ -92,10 +90,34 @@ class _StreakCardState extends State<StreakCard> {
     if (MediaQuery.viewInsetsOf(context).bottom > 0) {
       return const SizedBox.shrink();
     }
-    final s = _s;
+    return StreakCardView(
+      state: _s,
+      onTapDay: _tellAbout,
+      onPickMissed: _pickMissed,
+    );
+  }
+}
+
+/// Только отрисовка карточки: удобно проверять отдельно от базы и чата.
+class StreakCardView extends StatelessWidget {
+  const StreakCardView({
+    super.key,
+    required this.state,
+    required this.onTapDay,
+    required this.onPickMissed,
+  });
+
+  final StreakState state;
+  final void Function(DateTime day) onTapDay;
+  final VoidCallback onPickMissed;
+
+  static const _wdShort = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
     final title = StreakText.title(s);
     final sub = StreakText.subtitle(s);
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -163,7 +185,7 @@ class _StreakCardState extends State<StreakCard> {
                   child: _DayDot(
                     label: _wdShort[d.date.weekday - 1],
                     mark: d,
-                    onTap: d.missed ? () => _tellAbout(d.date) : null,
+                    onTap: d.missed ? () => onTapDay(d.date) : null,
                   ),
                 ),
             ],
@@ -173,7 +195,7 @@ class _StreakCardState extends State<StreakCard> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
-                onPressed: _pickMissed,
+                onPressed: onPickMissed,
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.accentDark,
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),

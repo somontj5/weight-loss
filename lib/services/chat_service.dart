@@ -53,6 +53,8 @@ class ChatService {
     this.calc,
     this.onScheduleDirty,
     this.coachBlock,
+    this.timeBlock,
+    this.streakBlock,
     this.afterReply,
     this.onAiStatus,
     MediaPreparer? media,
@@ -73,6 +75,12 @@ class ChatService {
 
   /// Блок [ДАННЫЕ ДЛЯ ТРЕНЕРА]: только факты, решает модель.
   final Future<String> Function()? coachBlock;
+
+  /// Блок [ВРЕМЯ]: когда что ел человек, сколько прошло, что просрочено.
+  final Future<String> Function()? timeBlock;
+
+  /// Блок [КУРС]: сколько дней человек вёл рацион и какие дни пропущены.
+  final Future<String> Function()? streakBlock;
 
   /// Вызывается после успешного ответа модели.
   final Future<void> Function()? afterReply;
@@ -129,6 +137,20 @@ class ChatService {
           system
             ..writeln()
             ..writeln(await coachBlock!());
+        } catch (_) {}
+      }
+      if (timeBlock != null) {
+        try {
+          system
+            ..writeln()
+            ..writeln(await timeBlock!());
+        } catch (_) {}
+      }
+      if (streakBlock != null) {
+        try {
+          system
+            ..writeln()
+            ..writeln(await streakBlock!());
         } catch (_) {}
       }
       if (batch.isNotEmpty) {

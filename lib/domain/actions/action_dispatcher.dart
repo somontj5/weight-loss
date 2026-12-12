@@ -67,6 +67,9 @@ class ActionDispatcher {
   /// Дополнительные обработчики (например, set_activity).
   final List<ActionHandler> handlers;
 
+  /// Сколько записей о пропущенных днях принимаем за один ответ.
+  static const maxBackfillPerReply = 8;
+
   /// Типы действий частей 2Б/3: пока принимаются и игнорируются.
   static const deferredTypes = {
     'schedule_notification',
@@ -112,12 +115,14 @@ class ActionDispatcher {
     // 3. Остальные действия по порядку. log_food — не больше одного
     // на сообщение.
     var foodDone = false;
+    var backfillCount = 0;
+    final backfillDays = <DateTime>{};
     for (final a in parsed.actions) {
       switch (a.type) {
         case 'save_memory':
           break; // уже обработано выше
         case 'log_food':
-          if (diary == null || parsed.clarify || foodDone) {
+          if (diary == null || parsed.clarify) {
             ignored.add(a.type);
             break;
           }
@@ -126,7 +131,22 @@ class ActionDispatcher {
             ignored.add('log_food(некорректно)');
             break;
           }
-          foodDone = true;
+          // О сегодняшней еде: не больше одной записи за ответ. О пропущенном
+          // дне человек может рассказать про завтрак, обед и ужин сразу.
+          if (req.backfill) {
+            if (backfillCount >= maxBackfillPerReply) {
+              ignored.add('log_food(много)');
+              break;
+            }
+            backfillCount++;
+            backfillDays.add(req.day!);
+          } else {
+            if (foodDone) {
+              ignored.add(a.type);
+              break;
+            }
+            foodDone = true;
+          }
           try {
             food = await diary!.apply(
               req,
@@ -147,8 +167,12 @@ class ActionDispatcher {
                 }
               }
             } catch (_) {}
-            final f = await calc?.footer(food);
-            if (f != null) footers.add(f);
+            // Подвал по каждой записи только для сегодняшней еды; о прошлых
+            // днях одна общая строка ниже.
+            if (!req.backfill) {
+              final f = await calc?.footer(food);
+              if (f != null) footers.add(f);
+            }
           } catch (_) {
             ignored.add('log_food(ошибка)');
           }
@@ -167,6 +191,13 @@ class ActionDispatcher {
           }
           if (!taken) ignored.add(a.type);
       }
+    }
+
+    if (backfillCount > 0 && calc != null) {
+      try {
+        final f = await calc!.backfillFooter(backfillDays, ctx.now);
+        if (f != null) footers.add(f);
+      } catch (_) {}
     }
 
     return DispatchResult(

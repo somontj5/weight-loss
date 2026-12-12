@@ -98,4 +98,17 @@ class DiaryCalc {
         : 'Выше нормы на ~${DiaryMath.round10(-left)} ккал';
     return '$head $tail';
   }
+
+  /// «Дописал прошлые дни: 08.03, 09.03. Эти дни засчитаны.» — для рассказа
+  /// о пропущенных днях. Сами дни и серию считает код.
+  Future<String?> backfillFooter(Set<DateTime> days, DateTime now) async {
+    if (days.isEmpty) return null;
+    final list = days.toList()..sort();
+    String d(DateTime x) =>
+        '${x.day.toString().padLeft(2, '0')}.${x.month.toString().padLeft(2, '0')}';
+    final names = list.map(d).join(', ');
+    return list.length == 1
+        ? 'Дописал день $names. Он засчитан.'
+        : 'Дописал дни $names. Они засчитаны.';
+  }
 }

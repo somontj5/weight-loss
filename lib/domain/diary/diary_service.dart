@@ -56,8 +56,21 @@ class DiaryService {
     final eatenAt = r.time ?? now;
     final meal = r.meal ?? MealKind.byTime(eatenAt);
 
+    // Рассказ о пропущенном дне: из одного сообщения может прийти несколько
+    // записей, поэтому склейка по сообщению и по окну не применяется.
+    // Защита от дубля: то же блюдо в тот же день правит старую запись.
+    if (r.backfill) {
+      final sameDay = await day(eatenAt);
+      final key = r.description!.toLowerCase();
+      for (final e in sameDay) {
+        if (e.description.toLowerCase() == key) {
+          return _write(_merged(e, r, photos: photos), merged: true);
+        }
+      }
+    }
+
     // 1) Это же сообщение уже породило запись: правим её, не дублируем.
-    if (messageId != null) {
+    if (messageId != null && !r.backfill) {
       final same = await _repo.byMessageId(messageId);
       if (same != null) {
         return _write(_merged(same, r, photos: photos), merged: true);
@@ -65,7 +78,7 @@ class DiaryService {
     }
 
     // 2) Фото и текст об одном приёме пищи в течение нескольких минут.
-    final last = await _repo.latest();
+    final last = r.backfill ? null : await _repo.latest();
     if (last != null &&
         now.difference(last.createdAt) <= mergeWindow &&
         !now.isBefore(last.createdAt) &&
@@ -93,7 +106,7 @@ class DiaryService {
       carbsG: r.carbsG,
       photos: photos,
       source: source,
-      messageId: messageId,
+      messageId: r.backfill ? null : messageId,
       createdAt: now,
       offPlan: r.offPlan ?? false,
       note: r.note,

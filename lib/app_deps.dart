@@ -19,6 +19,8 @@ import 'package:weightloss/domain/notifications/notification_gateway.dart';
 import 'package:weightloss/domain/notifications/notification_models.dart' show PlanInput;
 import 'package:weightloss/domain/notifications/notification_service.dart';
 import 'package:weightloss/domain/workouts/workout_log.dart';
+import 'package:weightloss/domain/streak/streak_service.dart';
+import 'package:weightloss/domain/time/time_block.dart';
 import 'package:weightloss/services/ai/key_store.dart';
 import 'package:weightloss/services/local_notification_gateway.dart';
 import 'package:weightloss/domain/diary/diary_calc.dart';
@@ -77,6 +79,17 @@ class AppDeps {
       diary: diary,
     );
     workoutLog = WorkoutLog(db, profiles);
+    streak = StreakService(
+      diary,
+      startedAt: () async => (await profiles.getGoal())?.startDate,
+    );
+    timeBlock = TimeBlock(
+      diary: diary,
+      memory: memoryRepo,
+      profiles: profiles,
+      conversation: conversation,
+      workouts: workoutLog,
+    );
     mealPlanRepo = MealPlanRepositoryImpl(db);
     ration = RationService(
       repo: mealPlanRepo,
@@ -161,7 +174,12 @@ class AppDeps {
       calc: diaryCalc,
       onScheduleDirty: notifications.reschedule,
       coachBlock: workoutLog.block,
-      afterReply: weight.commitAsked,
+      timeBlock: timeBlock.build,
+      streakBlock: streak.block,
+      afterReply: () async {
+        await weight.commitAsked();
+        streak.touch();
+      },
       conversation: conversation,
       aiConfig: aiConfig,
       contextConfig: contextConfig,
@@ -212,6 +230,8 @@ class AppDeps {
   late final NotificationService notifications;
   late final KeyStore keys;
   late final WorkoutLog workoutLog;
+  late final StreakService streak;
+  late final TimeBlock timeBlock;
   late final MealPlanRepository mealPlanRepo;
   late final RationService ration;
   late final WeightService weight;

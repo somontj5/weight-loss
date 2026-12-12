@@ -174,7 +174,7 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.border, width: 2)),
+        border: Border(top: BorderSide(color: AppColors.border, width: 1.5)),
       ),
       child: SafeArea(
         top: false,
@@ -215,7 +215,7 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border, width: 2),
+                    border: Border.all(color: AppColors.border, width: 1.5),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(14),
@@ -234,7 +234,7 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                     decoration: BoxDecoration(
                       color: AppColors.text,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(color: Colors.white, width: 1.5),
                     ),
                     child: const Icon(Icons.close_rounded,
                         size: 14, color: Colors.white),
@@ -257,7 +257,7 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
           child: ChunkyButton(
             size: 46,
             color: AppColors.primarySoft,
-            shadowColor: const Color(0xFFD9CBFF),
+            shadowColor: AppColors.primaryLine,
             onTap: widget.onAttach,
             child: const Icon(Icons.add_photo_alternate_rounded,
                 color: AppColors.primary, size: 26),
@@ -271,7 +271,7 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: AppColors.border, width: 2),
+              border: Border.all(color: AppColors.border, width: 1.5),
             ),
             child: TextField(
               controller: _controller,
@@ -336,7 +336,6 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
         decoration: const BoxDecoration(
           color: AppColors.accent,
           shape: BoxShape.circle,
-          boxShadow: [BoxShadow(color: AppColors.accentDark, offset: Offset(0, 4))],
         ),
         child: const Icon(Icons.mic_rounded, color: Colors.white, size: 26),
       ),
@@ -365,14 +364,14 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                     padding: const EdgeInsets.only(left: 6, right: 16),
                     decoration: BoxDecoration(
                       color: _cancelHint
-                          ? const Color(0xFFFFECEC)
+                          ? AppColors.dangerSoft
                           : AppColors.primarySoft,
                       borderRadius: BorderRadius.circular(26),
                       border: Border.all(
                         color: _cancelHint
                             ? AppColors.danger
-                            : const Color(0xFFD9CBFF),
-                        width: 2,
+                            : AppColors.primaryLine,
+                        width: 1.5,
                       ),
                     ),
                     child: Row(
@@ -413,7 +412,7 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                             formatDuration(rec.elapsed),
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w800,
                               color: AppColors.text,
                               fontFeatures: [FontFeature.tabularFigures()],
                             ),
@@ -461,7 +460,7 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                                 'Отпусти, чтобы удалить',
                                 style: TextStyle(
                                   color: AppColors.danger,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w800,
                                   fontSize: 14,
                                 ),
                               ),
@@ -491,10 +490,7 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(23),
-                    border: Border.all(color: AppColors.border, width: 2),
-                    boxShadow: const [
-                      BoxShadow(color: AppColors.border, offset: Offset(0, 3))
-                    ],
+                    border: Border.all(color: AppColors.border, width: 1.5),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -559,9 +555,6 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
               decoration: const BoxDecoration(
                 color: AppColors.accent,
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(color: AppColors.accentDark, offset: Offset(0, 4))
-                ],
               ),
               child:
                   const Icon(Icons.mic_rounded, color: Colors.white, size: 26),

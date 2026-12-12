@@ -31,12 +31,7 @@ class MessageBubble extends StatelessWidget {
         border: user
             ? null
             : const Border.fromBorderSide(
-                BorderSide(color: AppColors.border, width: 2)),
-        boxShadow: user
-            ? const [
-                BoxShadow(color: AppColors.primaryDark, offset: Offset(0, 3))
-              ]
-            : const [BoxShadow(color: AppColors.border, offset: Offset(0, 3))],
+                BorderSide(color: AppColors.border, width: 1.5)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -123,7 +118,7 @@ class _ImageGrid extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 26,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
@@ -213,10 +208,7 @@ class _TypingBubbleState extends State<TypingBubble>
                 bottomRight: Radius.circular(20),
                 bottomLeft: Radius.circular(6),
               ),
-              border: Border.all(color: AppColors.border, width: 2),
-              boxShadow: const [
-                BoxShadow(color: AppColors.border, offset: Offset(0, 3))
-              ],
+              border: Border.all(color: AppColors.border, width: 1.5),
             ),
             child: AnimatedBuilder(
               animation: _c,

@@ -238,7 +238,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             style: const TextStyle(
                                 fontSize: 17,
                                 letterSpacing: 0.8,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w800,
                                 color: Colors.white)),
                   ),
                   if (s == _Step.girths)
@@ -253,7 +253,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: const Text('ПРОПУСТИТЬ',
                           style: TextStyle(
                               color: AppColors.textSoft,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w800,
                               letterSpacing: 0.8)),
                     ),
                 ],
@@ -278,7 +278,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               style: const TextStyle(
                   fontSize: 26,
                   height: 1.2,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.text)),
           if (sub != null) ...[
             const SizedBox(height: 8),
@@ -305,7 +305,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ],
       onChanged: (_) => setState(() => _error = null),
       onSubmitted: (_) => _next(),
-      style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900),
+      style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
       textAlign: TextAlign.center,
       decoration: _dec(hint: hint, suffix: unit),
     );
@@ -317,16 +317,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         labelText: label,
         suffixText: suffix,
         suffixStyle: const TextStyle(
-            fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.textSoft),
+            fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textSoft),
         filled: true,
         fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.border, width: 2)),
+            borderSide: const BorderSide(color: AppColors.border, width: 1.5)),
         focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2)),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
       );
 
   Widget _stepBody(_Step s) {
@@ -337,10 +337,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             const SizedBox(height: 20),
             const FittyAvatar(size: 120),
             const SizedBox(height: 24),
-            const Text('Привет! Я Fitty',
+            const FittyWordmark(size: 56),
+            const SizedBox(height: 8),
+            const Text('Твой личный диетолог и тренер',
+                textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
                     color: AppColors.text)),
             const SizedBox(height: 12),
             const Text(
@@ -365,7 +368,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             textCapitalization: TextCapitalization.words,
             onChanged: (_) => setState(() => _error = null),
             onSubmitted: (_) => _next(),
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
             textAlign: TextAlign.start,
             decoration: _dec(hint: 'Имя'),
           ),
@@ -424,7 +427,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: Text('$_weeks нед.',
                 style: const TextStyle(
                     fontSize: 40,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                     color: AppColors.primary)),
           ),
           Slider(
@@ -496,7 +499,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           LengthLimitingTextInputFormatter(6),
         ],
         onChanged: (_) => setState(() => _error = null),
-        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
         decoration: _dec(label: label, suffix: 'см'),
       );
 
@@ -509,13 +512,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         decoration: BoxDecoration(
           color: AppColors.primarySoft,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFD9CBFF), width: 2),
+          border: Border.all(color: AppColors.primaryLine, width: 1.5),
         ),
         child: Column(children: [
           Text('${n.kcal}',
               style: const TextStyle(
                   fontSize: 52,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.primary)),
           const Text('ккал в день',
               style: TextStyle(
@@ -525,7 +528,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           const SizedBox(height: 16),
           Row(children: [
             _Macro('Белки', n.proteinG, AppColors.accent),
-            _Macro('Жиры', n.fatG, const Color(0xFFFFB020)),
+            _Macro('Жиры', n.fatG, AppColors.gold),
             _Macro('Углеводы', n.carbsG, AppColors.mint),
           ]),
         ]),
@@ -546,7 +549,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF1EC),
+              color: AppColors.accentSoft,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -567,7 +570,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       const Text(
         'Это ориентир, а не медицинское назначение. При заболеваниях проконсультируйся с врачом.',
         style: TextStyle(
-            fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSoft),
+            fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSoft),
       ),
     ]);
   }
@@ -584,10 +587,10 @@ class _Macro extends StatelessWidget {
         child: Column(children: [
           Text('$grams г',
               style: TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w900, color: color)),
+                  fontSize: 20, fontWeight: FontWeight.w800, color: color)),
           Text(label,
               style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textSoft)),
         ]),
@@ -611,13 +614,13 @@ class _Choice extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
                 color: selected ? AppColors.primary : AppColors.border,
-                width: 2),
+                width: 1.5),
           ),
           child: Center(
             child: Text(label,
                 style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                     color: selected ? AppColors.primary : AppColors.text)),
           ),
         ),
@@ -640,12 +643,12 @@ class _Pill extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
                 color: selected ? AppColors.primary : AppColors.border,
-                width: 2),
+                width: 1.5),
           ),
           child: Text(label,
               style: TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                   color: selected ? AppColors.primary : AppColors.text)),
         ),
       );

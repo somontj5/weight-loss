@@ -117,7 +117,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         title: const Text('Тренировки',
-            style: TextStyle(fontWeight: FontWeight.w900)),
+            style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
@@ -125,7 +125,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         onPressed: _addManual,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Записать',
-            style: TextStyle(fontWeight: FontWeight.w900)),
+            style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
@@ -135,7 +135,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
             decoration: BoxDecoration(
               color: AppColors.primarySoft,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFD9CBFF), width: 2),
+              border: Border.all(color: AppColors.primaryLine, width: 1.5),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +148,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                   '${week.length} трен. · $wMin мин · ~$wKcal ккал',
                   style: const TextStyle(
                       fontSize: 22,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                       color: AppColors.primaryDark),
                 ),
                 const SizedBox(height: 8),
@@ -200,7 +200,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border, width: 2),
+                  border: Border.all(color: AppColors.border, width: 1.5),
                 ),
                 child: Row(
                   children: [
@@ -213,7 +213,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                         children: [
                           Text(e.title,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w900, fontSize: 15)),
+                                  fontWeight: FontWeight.w800, fontSize: 15)),
                           const SizedBox(height: 2),
                           Text(_dayLabel(e.date),
                               style: const TextStyle(
@@ -227,7 +227,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                       children: [
                         Text('${e.minutes} мин',
                             style: const TextStyle(
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w800,
                                 color: AppColors.primary)),
                         Text('~${e.kcal} ккал',
                             style: const TextStyle(

@@ -57,7 +57,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
       appBar: AppBar(
         title: const Text(
           'Мой прогресс',
-          style: TextStyle(fontWeight: FontWeight.w900),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
       body: ListView(
@@ -68,7 +68,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.border, width: 2),
+              border: Border.all(color: AppColors.border, width: 1.5),
             ),
             height: 240,
             child: _pts.length < 2
@@ -133,7 +133,7 @@ class _Row extends StatelessWidget {
             ),
           ),
         ),
-        Text(b, style: const TextStyle(fontWeight: FontWeight.w900)),
+        Text(b, style: const TextStyle(fontWeight: FontWeight.w800)),
       ],
     ),
   );
@@ -171,7 +171,7 @@ class WeightChartPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: v.toStringAsFixed(0),
-          style: const TextStyle(fontSize: 10, color: AppColors.textSoft),
+          style: const TextStyle(fontSize: 12, color: AppColors.textSoft),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

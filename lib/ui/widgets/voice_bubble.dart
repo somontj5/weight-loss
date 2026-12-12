@@ -74,7 +74,7 @@ class VoiceBubble extends StatelessWidget {
                 Text(
                   formatDuration(playing || pos > Duration.zero ? pos : total),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.w800,
                     color: user
                         ? Colors.white.withValues(alpha: 0.85)

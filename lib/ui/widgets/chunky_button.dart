@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-/// Круглая/скруглённая «толстая» кнопка в стиле Duolingo:
-/// сплошной цвет + тёмная нижняя кромка, которая «продавливается» при нажатии.
+/// Плоская крупная кнопка (круглая или скруглённая): сплошной цвет,
+/// небольшое «вдавливание» при нажатии. Минимальная зона нажатия 48.
 class ChunkyButton extends StatefulWidget {
   const ChunkyButton({
     super.key,
     required this.child,
     required this.onTap,
     required this.color,
-    required this.shadowColor,
+    this.shadowColor,
     this.size = 48,
     this.circle = true,
     this.width,
@@ -18,7 +18,9 @@ class ChunkyButton extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
   final Color color;
-  final Color shadowColor;
+
+  /// Оставлен для совместимости, больше не рисуется.
+  final Color? shadowColor;
   final double size;
   final double? width;
   final bool circle;
@@ -30,12 +32,12 @@ class ChunkyButton extends StatefulWidget {
 
 class _ChunkyButtonState extends State<ChunkyButton> {
   bool _down = false;
-  static const _depth = 4.0;
 
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null;
-    final w = widget.width ?? widget.size;
+    final side = widget.size < 48 ? 48.0 : widget.size;
+    final w = widget.width ?? side;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: enabled ? (_) => setState(() => _down = true) : null,
@@ -44,38 +46,19 @@ class _ChunkyButtonState extends State<ChunkyButton> {
       onTap: widget.onTap,
       child: SizedBox(
         width: w,
-        height: widget.size + _depth,
-        child: Stack(
-          children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              top: _depth,
-              height: widget.size,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: widget.shadowColor,
-                  borderRadius: BorderRadius.circular(
-                      widget.circle ? widget.size : widget.radius),
-                ),
+        height: side,
+        child: AnimatedScale(
+          duration: const Duration(milliseconds: 80),
+          scale: _down ? 0.94 : 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: enabled ? widget.color : widget.color.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(
+                widget.circle ? side : widget.radius,
               ),
             ),
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 60),
-              left: 0,
-              right: 0,
-              top: _down ? _depth : 0,
-              height: widget.size,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: widget.color,
-                  borderRadius: BorderRadius.circular(
-                      widget.circle ? widget.size : widget.radius),
-                ),
-                child: Center(child: widget.child),
-              ),
-            ),
-          ],
+            child: Center(child: widget.child),
+          ),
         ),
       ),
     );

@@ -46,7 +46,7 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
-          border: Border(top: BorderSide(color: AppColors.border, width: 2)),
+          border: Border(top: BorderSide(color: AppColors.border, width: 1.5)),
         ),
         child: SafeArea(
           top: false,
@@ -108,8 +108,8 @@ class _NavItem extends StatelessWidget {
             color: selected ? AppColors.primarySoft : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? const Color(0xFFD9CBFF) : Colors.transparent,
-              width: 2,
+              color: selected ? AppColors.primaryLine : Colors.transparent,
+              width: 1.5,
             ),
           ),
           child: Column(
@@ -124,8 +124,8 @@ class _NavItem extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
                   color: selected ? AppColors.primary : AppColors.textSoft,
                 ),
               ),

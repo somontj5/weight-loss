@@ -10,6 +10,7 @@ import 'package:weightloss/ui/providers/chat_provider.dart';
 import 'package:weightloss/services/ai/key_store.dart';
 import 'package:weightloss/ui/screens/profile_edit_screen.dart';
 import 'package:weightloss/ui/theme/app_theme.dart';
+import 'package:weightloss/ui/widgets/fitty_banner.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -70,9 +71,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) setState(() => _quota = q);
   }
 
-  void _toast(String t) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(t)));
+  void _toast(String t) {
+    final bad = t.startsWith('Не ') || t.contains('выключены');
+    Toast.show(
+      context,
+      t,
+      kind: bad ? BannerKind.warning : BannerKind.success,
+      title: bad ? 'Обратите внимание' : 'Готово',
+    );
+  }
 
   Future<void> _export() async {
     setState(() => _busy = true);
@@ -100,7 +107,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (c) => AlertDialog(
         title: const Text(
           'Удалить все данные?',
-          style: TextStyle(fontWeight: FontWeight.w900),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
         content: const Text(
           'Профиль, переписка, память Fitty и история будут стёрты с телефона без возможности восстановления. Сначала можно выгрузить копию.',
@@ -166,7 +173,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         elevation: 0,
         title: const Text(
           'Настройки',
-          style: TextStyle(fontWeight: FontWeight.w900),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
       body: ListView(
@@ -179,7 +186,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   p.name.isEmpty ? 'Мой профиль' : p.name,
                   style: const TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -206,7 +213,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               const Text(
                 'Напоминания',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
               const Text(
@@ -222,7 +229,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text(
                   'Присылать напоминания',
-                  style: TextStyle(fontWeight: FontWeight.w900),
+                  style: TextStyle(fontWeight: FontWeight.w800),
                 ),
                 value: _np.enabled,
                 onChanged: _toggleNotif,
@@ -233,7 +240,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Text(
                     'Телефон не разрешает уведомления. Включите их для Fitty в настройках телефона.',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: AppColors.danger,
                     ),
@@ -242,7 +249,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (_np.enabled) ...[
                 const Text(
                   'Тон',
-                  style: TextStyle(fontWeight: FontWeight.w900),
+                  style: TextStyle(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 6),
                 Wrap(
@@ -260,7 +267,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Text(
                   'Не больше ${_np.maxPerDay} в день, ночью не беспокоим. Время подстраивается под ваш режим дня; можно сказать Fitty в чате: «напоминай про обед в 13:30».',
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     height: 1.35,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textSoft,
@@ -274,7 +281,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               const Text(
                 'Мои данные',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
               const Text(
@@ -308,7 +315,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               const Text(
                 'Fitty и ИИ',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 6),
               Text(
@@ -337,7 +344,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Text(
                           '${e.value}',
                           style: const TextStyle(
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w800,
                             color: AppColors.primary,
                           ),
                         ),
@@ -399,7 +406,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             const Text(
               'Вставь один или несколько ключей: каждый с новой строки или через пробел. У каждого ключа свой дневной лимит, они складываются.',
-              style: TextStyle(fontSize: 13),
+              style: TextStyle(fontSize: 14),
             ),
             const SizedBox(height: 10),
             TextField(
@@ -470,7 +477,7 @@ class _Card extends StatelessWidget {
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: AppColors.border, width: 2),
+      border: Border.all(color: AppColors.border, width: 1.5),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -506,7 +513,7 @@ class _Btn extends StatelessWidget {
           decoration: BoxDecoration(
             color: c.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: c.withValues(alpha: 0.4), width: 2),
+            border: Border.all(color: c.withValues(alpha: 0.4), width: 1.5),
           ),
           child: Row(
             children: [
@@ -515,7 +522,7 @@ class _Btn extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: TextStyle(fontWeight: FontWeight.w900, color: c),
+                  style: TextStyle(fontWeight: FontWeight.w800, color: c),
                 ),
               ),
             ],

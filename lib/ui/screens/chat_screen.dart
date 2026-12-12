@@ -7,6 +7,7 @@ import 'package:weightloss/ui/screens/settings_screen.dart';
 import 'package:weightloss/ui/theme/app_theme.dart';
 import 'package:weightloss/ui/widgets/composer.dart';
 import 'package:weightloss/ui/widgets/fitty_avatar.dart';
+import 'package:weightloss/ui/widgets/fitty_banner.dart';
 import 'package:weightloss/ui/widgets/message_bubble.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -44,9 +45,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _toast(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+    Toast.show(context, text, kind: BannerKind.warning, title: 'Fitty');
   }
 
   Future<void> _showAttachSheet() async {
@@ -130,8 +129,8 @@ class _Header extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: AppColors.border, width: 2)),
+        color: AppColors.card,
+        border: Border(bottom: BorderSide(color: AppColors.border, width: 1.5)),
       ),
       child: Row(
         children: [
@@ -141,13 +140,9 @@ class _Header extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Fitty',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.text,
-                  ),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittyWordmark(size: 28),
                 ),
                 const SizedBox(height: 2),
                 Row(
@@ -166,7 +161,7 @@ class _Header extends StatelessWidget {
                           ? 'печатает...'
                           : (demo ? 'демо-режим' : 'онлайн'),
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textSoft,
                       ),
@@ -199,7 +194,7 @@ class _AttachSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.border, width: 2),
+        border: Border.all(color: AppColors.border, width: 1.5),
       ),
       child: SafeArea(
         top: false,
@@ -269,7 +264,6 @@ class _Option extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(20),
-          boxShadow: [BoxShadow(color: shadow, offset: const Offset(0, 4))],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -281,7 +275,7 @@ class _Option extends StatelessWidget {
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 16,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],

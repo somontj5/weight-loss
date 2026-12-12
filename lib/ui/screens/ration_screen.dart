@@ -100,7 +100,7 @@ class _RationScreenState extends State<RationScreen> {
                     'Рацион',
                     style: TextStyle(
                       fontSize: 26,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                       color: AppColors.text,
                     ),
                   ),
@@ -139,14 +139,14 @@ class _RationScreenState extends State<RationScreen> {
                             color: _day == i
                                 ? AppColors.primaryDark
                                 : AppColors.border,
-                            width: 2,
+                            width: 1.5,
                           ),
                         ),
                         child: Text(
                           _names[i],
                           style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
                             color: _day == i
                                 ? Colors.white
                                 : AppColors.textSoft,
@@ -237,7 +237,7 @@ class _RationScreenState extends State<RationScreen> {
             const Text(
               'Плана на этот день пока нет',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -258,7 +258,7 @@ class _RationScreenState extends State<RationScreen> {
               ),
               child: const Text(
                 'Попросить Fitty',
-                style: TextStyle(fontWeight: FontWeight.w900),
+                style: TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
           ],
@@ -282,7 +282,7 @@ class _Pill extends StatelessWidget {
     ),
     child: Text(
       text,
-      style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w900),
+      style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w800),
     ),
   );
 }
@@ -310,7 +310,7 @@ class _Header extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border, width: 2),
+        border: Border.all(color: AppColors.border, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,7 +322,7 @@ class _Header extends StatelessWidget {
                 '$kcal',
                 style: const TextStyle(
                   fontSize: 34,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.primary,
                 ),
               ),
@@ -352,7 +352,7 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Съедено $eaten из $kcal ккал',
-            style: const TextStyle(fontSize: 12, color: AppColors.textSoft),
+            style: const TextStyle(fontSize: 14, color: AppColors.textSoft),
           ),
           const SizedBox(height: 10),
           Row(
@@ -381,14 +381,14 @@ class _Macro extends StatelessWidget {
         Text(
           '${g.round()} г',
           style: TextStyle(
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
             fontSize: 16,
             color: color,
           ),
         ),
         Text(
           name,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSoft),
+          style: const TextStyle(fontSize: 14, color: AppColors.textSoft),
         ),
       ],
     ),
@@ -418,10 +418,7 @@ class _MealCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border, width: 2),
-        boxShadow: const [
-          BoxShadow(color: AppColors.border, offset: Offset(0, 3)),
-        ],
+        border: Border.all(color: AppColors.border, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -449,7 +446,7 @@ class _MealCard extends StatelessWidget {
                     Text(
                       MealSlot.ru(it.meal),
                       style: const TextStyle(
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                         fontSize: 16,
                       ),
                     ),
@@ -476,7 +473,7 @@ class _MealCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 '• $c',
-                style: const TextStyle(color: AppColors.textSoft, fontSize: 13),
+                style: const TextStyle(color: AppColors.textSoft, fontSize: 14),
               ),
             ),
           if (it.note != null && it.note!.isNotEmpty)
@@ -486,7 +483,7 @@ class _MealCard extends StatelessWidget {
                 it.note!,
                 style: const TextStyle(
                   fontStyle: FontStyle.italic,
-                  fontSize: 12,
+                  fontSize: 14,
                   color: AppColors.textSoft,
                 ),
               ),
@@ -498,7 +495,7 @@ class _MealCard extends StatelessWidget {
                 '${it.kcal} ккал · Б ${it.proteinG.round()} Ж ${it.fatG.round()} У ${it.carbsG.round()}',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
-                  fontSize: 12,
+                  fontSize: 14,
                 ),
               ),
               const Spacer(),
@@ -508,7 +505,7 @@ class _MealCard extends StatelessWidget {
                   child: const Text(
                     'Попросить заменить',
                     style: TextStyle(
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                       color: AppColors.accent,
                     ),
                   ),

@@ -147,7 +147,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         title: const Text('Мои данные',
-            style: TextStyle(fontWeight: FontWeight.w900)),
+            style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: Column(
         children: [
@@ -197,13 +197,13 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                       child: Text('Срок',
                           style: TextStyle(
                               fontSize: 15,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w800,
                               color: AppColors.text)),
                     ),
                     Text('$_weeks нед.',
                         style: const TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w800,
                             color: AppColors.primary)),
                   ]),
                   Slider(
@@ -220,7 +220,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                         : '≈ ${perWeek.toStringAsFixed(2)} кг в неделю'
                             '${safe ? '' : ' — многовато, я смягчу темп'}',
                     style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w800,
                         color: safe ? AppColors.textSoft : AppColors.accentDark),
                   ),
@@ -262,7 +262,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
             decoration: const BoxDecoration(
               color: Colors.white,
               border:
-                  Border(top: BorderSide(color: AppColors.border, width: 2)),
+                  Border(top: BorderSide(color: AppColors.border, width: 1.5)),
             ),
             child: SafeArea(
               top: false,
@@ -295,7 +295,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                           style: TextStyle(
                               fontSize: 17,
                               letterSpacing: 0.8,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w800,
                               color: Colors.white)),
                 ),
               ]),
@@ -343,16 +343,16 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.border, width: 2)),
+            borderSide: const BorderSide(color: AppColors.border, width: 1.5)),
         focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2)),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
         errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.danger, width: 2)),
+            borderSide: const BorderSide(color: AppColors.danger, width: 1.5)),
         focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.danger, width: 2)),
+            borderSide: const BorderSide(color: AppColors.danger, width: 1.5)),
       ),
     );
   }
@@ -369,7 +369,7 @@ class _Section extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border, width: 2),
+          border: Border.all(color: AppColors.border, width: 1.5),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -377,7 +377,7 @@ class _Section extends StatelessWidget {
             Text(title,
                 style: const TextStyle(
                     fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                     color: AppColors.text)),
             const SizedBox(height: 14),
             ...children,
@@ -414,13 +414,13 @@ class _Choice extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
                 color: selected ? AppColors.primary : AppColors.border,
-                width: 2),
+                width: 1.5),
           ),
           child: Center(
             child: Text(label,
                 style: TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                     color: selected ? AppColors.primary : AppColors.text)),
           ),
         ),
@@ -443,12 +443,12 @@ class _Pill extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
                 color: selected ? AppColors.primary : AppColors.border,
-                width: 2),
+                width: 1.5),
           ),
           child: Text(label,
               style: TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                   color: selected ? AppColors.primary : AppColors.text)),
         ),
       );

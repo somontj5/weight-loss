@@ -7,8 +7,15 @@ class FittyShape {
   static Path apple(Size s) {
     final w = s.width;
     final h = s.height;
-    void c(Path p, double a, double b, double c1, double d, double x, double y) =>
-        p.cubicTo(w * a, h * b, w * c1, h * d, w * x, h * y);
+    void c(
+      Path p,
+      double a,
+      double b,
+      double c1,
+      double d,
+      double x,
+      double y,
+    ) => p.cubicTo(w * a, h * b, w * c1, h * d, w * x, h * y);
     final path = Path()..moveTo(w * 0.5, h * 0.31);
     c(path, 0.40, 0.22, 0.15, 0.24, 0.13, 0.50);
     c(path, 0.11, 0.76, 0.29, 0.91, 0.40, 0.91);
@@ -164,7 +171,10 @@ class FittyWordmark extends StatelessWidget {
             child: Container(
               width: size * 0.17,
               height: size * 0.17,
-              decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
             ),
           ),
         ],

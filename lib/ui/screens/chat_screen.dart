@@ -35,9 +35,11 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!_scroll.hasClients) return;
       final to = _scroll.position.maxScrollExtent;
       if (animate) {
-        _scroll.animateTo(to,
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOut);
+        _scroll.animateTo(
+          to,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
       } else {
         _scroll.jumpTo(to);
       }
@@ -108,7 +110,8 @@ class _ChatScreenState extends State<ChatScreen> {
                 onAttach: _showAttachSheet,
                 onRemoveImage: chat.removeDraftImage,
                 onMicDenied: () => _toast(
-                    'Разреши доступ к микрофону, чтобы записывать голосовые'),
+                  'Разреши доступ к микрофону, чтобы записывать голосовые',
+                ),
               ),
             ),
           ],
@@ -157,9 +160,7 @@ class _Header extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      typing
-                          ? 'печатает...'
-                          : (demo ? 'демо-режим' : 'онлайн'),
+                      typing ? 'печатает...' : (demo ? 'демо-режим' : 'онлайн'),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -173,8 +174,9 @@ class _Header extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Настройки',
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => const SettingsScreen())),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
             icon: const Icon(Icons.settings_rounded, color: AppColors.textSoft),
           ),
         ],

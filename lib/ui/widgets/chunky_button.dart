@@ -52,7 +52,9 @@ class _ChunkyButtonState extends State<ChunkyButton> {
           scale: _down ? 0.94 : 1,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: enabled ? widget.color : widget.color.withValues(alpha: 0.5),
+              color: enabled
+                  ? widget.color
+                  : widget.color.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(
                 widget.circle ? side : widget.radius,
               ),

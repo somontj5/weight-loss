@@ -38,10 +38,16 @@ class AppState extends ChangeNotifier {
   }
 
   /// Сохраняет данные регистрации (или их правку) и пересчитывает норму.
-  Future<NutritionNorm> saveProfile(Profile p,
-      {required int weeks, required String source}) async {
-    final norm = await deps.profileService
-        .save(p.copyWith(onboardingDone: true), weeks: weeks, source: source);
+  Future<NutritionNorm> saveProfile(
+    Profile p, {
+    required int weeks,
+    required String source,
+  }) async {
+    final norm = await deps.profileService.save(
+      p.copyWith(onboardingDone: true),
+      weeks: weeks,
+      source: source,
+    );
     await _refresh();
     notifyListeners();
     return norm;

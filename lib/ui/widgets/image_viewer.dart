@@ -10,13 +10,16 @@ class ImageViewer extends StatefulWidget {
   final int initial;
 
   static void open(BuildContext context, List<String> images, int index) {
-    Navigator.of(context).push(PageRouteBuilder<void>(
-      opaque: false,
-      barrierColor: Colors.black,
-      pageBuilder: (_, __, ___) => ImageViewer(images: images, initial: index),
-      transitionsBuilder: (_, a, __, child) =>
-          FadeTransition(opacity: a, child: child),
-    ));
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        opaque: false,
+        barrierColor: Colors.black,
+        pageBuilder: (_, __, ___) =>
+            ImageViewer(images: images, initial: index),
+        transitionsBuilder: (_, a, __, child) =>
+            FadeTransition(opacity: a, child: child),
+      ),
+    );
   }
 
   @override
@@ -58,8 +61,11 @@ class _ImageViewerState extends State<ImageViewer> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded,
-                        color: Colors.white, size: 30),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white,
+                      size: 30,
+                    ),
                   ),
                   const Spacer(),
                   if (widget.images.length > 1)

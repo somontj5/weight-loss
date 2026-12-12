@@ -17,13 +17,25 @@ class OnboardingScreen extends StatefulWidget {
 
   /// Вызывается после сохранения (для приветствия в чате).
   final Future<void> Function(Profile profile, NutritionNorm norm, int weeks)?
-      onDone;
+  onDone;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-enum _Step { hello, name, sex, age, height, weight, target, girths, weeks, training, result }
+enum _Step {
+  hello,
+  name,
+  sex,
+  age,
+  height,
+  weight,
+  target,
+  girths,
+  weeks,
+  training,
+  result,
+}
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _steps = _Step.values;
@@ -49,7 +61,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _age, _height, _weight, _target, _waist, _chest, _hips]) {
+    for (final c in [
+      _name,
+      _age,
+      _height,
+      _weight,
+      _target,
+      _waist,
+      _chest,
+      _hips,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -72,8 +93,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case _Step.weight:
         return Validators.weight(_weight.text);
       case _Step.target:
-        return Validators.targetWeight(_target.text,
-            weightKg: _w, heightCm: _h);
+        return Validators.targetWeight(
+          _target.text,
+          weightKg: _w,
+          heightCm: _h,
+        );
       case _Step.girths:
         return Validators.girth(_waist.text) ??
             Validators.girth(_chest.text) ??
@@ -117,7 +141,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (s == _Step.training) {
       // считаем и показываем результат (пока не сохраняем)
       final p = _build();
-      final norm = context.read<AppState>().deps.profileService.calculate(p, _weeks);
+      final norm = context.read<AppState>().deps.profileService.calculate(
+        p,
+        _weeks,
+      );
       setState(() {
         _norm = norm;
         _i++;
@@ -145,8 +172,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final state = context.read<AppState>();
     final p = _build();
     try {
-      final norm =
-          await state.saveProfile(p, weeks: _weeks, source: 'onboarding');
+      final norm = await state.saveProfile(
+        p,
+        weeks: _weeks,
+        source: 'onboarding',
+      );
       await widget.onDone?.call(p, norm, _weeks);
     } catch (e) {
       if (mounted) {
@@ -179,8 +209,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     : IconButton(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         onPressed: _back,
-                        icon: const Icon(Icons.arrow_back_rounded,
-                            color: AppColors.textSoft),
+                        icon: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: AppColors.textSoft,
+                        ),
                       ),
               ),
             ),
@@ -213,12 +245,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   if (_error != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: Text(_error!,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              color: AppColors.danger,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14)),
+                      child: Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.danger,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
                     ),
                   ChunkyButton(
                     size: 56,
@@ -233,13 +268,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
-                                strokeWidth: 3, color: Colors.white))
-                        : Text(_buttonLabel(s),
+                              strokeWidth: 3,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            _buttonLabel(s),
                             style: const TextStyle(
-                                fontSize: 17,
-                                letterSpacing: 0.8,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white)),
+                              fontSize: 17,
+                              letterSpacing: 0.8,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
                   ),
                   if (s == _Step.girths)
                     TextButton(
@@ -250,11 +291,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         _error = null;
                         _i++;
                       }),
-                      child: const Text('ПРОПУСТИТЬ',
-                          style: TextStyle(
-                              color: AppColors.textSoft,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.8)),
+                      child: const Text(
+                        'ПРОПУСТИТЬ',
+                        style: TextStyle(
+                          color: AppColors.textSoft,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -266,41 +310,53 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   String _buttonLabel(_Step s) => switch (s) {
-        _Step.hello => 'ПОЕХАЛИ',
-        _Step.result => 'НАЧАТЬ',
-        _ => 'ПРОДОЛЖИТЬ',
-      };
+    _Step.hello => 'ПОЕХАЛИ',
+    _Step.result => 'НАЧАТЬ',
+    _ => 'ПРОДОЛЖИТЬ',
+  };
 
   Widget _title(String t, {String? sub}) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(t,
-              style: const TextStyle(
-                  fontSize: 26,
-                  height: 1.2,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.text)),
-          if (sub != null) ...[
-            const SizedBox(height: 8),
-            Text(sub,
-                style: const TextStyle(
-                    fontSize: 15,
-                    height: 1.35,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textSoft)),
-          ],
-          const SizedBox(height: 24),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        t,
+        style: const TextStyle(
+          fontSize: 26,
+          height: 1.2,
+          fontWeight: FontWeight.w800,
+          color: AppColors.text,
+        ),
+      ),
+      if (sub != null) ...[
+        const SizedBox(height: 8),
+        Text(
+          sub,
+          style: const TextStyle(
+            fontSize: 15,
+            height: 1.35,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textSoft,
+          ),
+        ),
+      ],
+      const SizedBox(height: 24),
+    ],
+  );
 
-  Widget _numField(TextEditingController c, String unit,
-      {bool decimal = true, String? hint}) {
+  Widget _numField(
+    TextEditingController c,
+    String unit, {
+    bool decimal = true,
+    String? hint,
+  }) {
     return TextField(
       controller: c,
       autofocus: true,
       keyboardType: TextInputType.numberWithOptions(decimal: decimal),
       inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(decimal ? r'[0-9.,]' : r'[0-9]')),
+        FilteringTextInputFormatter.allow(
+          RegExp(decimal ? r'[0-9.,]' : r'[0-9]'),
+        ),
         LengthLimitingTextInputFormatter(6),
       ],
       onChanged: (_) => setState(() => _error = null),
@@ -317,16 +373,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         labelText: label,
         suffixText: suffix,
         suffixStyle: const TextStyle(
-            fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textSoft),
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          color: AppColors.textSoft,
+        ),
         filled: true,
         fillColor: AppColors.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 16,
+        ),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.border, width: 1.5)),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.border, width: 1.5),
+        ),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
       );
 
   Widget _stepBody(_Step s) {
@@ -339,12 +403,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             const SizedBox(height: 24),
             const FittyWordmark(size: 56),
             const SizedBox(height: 8),
-            const Text('Твой личный диетолог и тренер',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.text)),
+            const Text(
+              'Твой личный диетолог и тренер',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.text,
+              ),
+            ),
             const SizedBox(height: 12),
             const Text(
               'Буду твоим диетологом и тренером. Сначала несколько цифр, '
@@ -352,67 +419,103 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               'Данные хранятся только на твоём телефоне.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: 16,
-                  height: 1.4,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textSoft),
+                fontSize: 16,
+                height: 1.4,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSoft,
+              ),
             ),
           ],
         );
       case _Step.name:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _title('Как тебя зовут?'),
-          TextField(
-            controller: _name,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            onChanged: (_) => setState(() => _error = null),
-            onSubmitted: (_) => _next(),
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-            textAlign: TextAlign.start,
-            decoration: _dec(hint: 'Имя'),
-          ),
-        ]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _title('Как тебя зовут?'),
+            TextField(
+              controller: _name,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              onChanged: (_) => setState(() => _error = null),
+              onSubmitted: (_) => _next(),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+              textAlign: TextAlign.start,
+              decoration: _dec(hint: 'Имя'),
+            ),
+          ],
+        );
       case _Step.sex:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _title('Твой пол?',
-              sub: 'Нужен для точного расчёта обмена веществ.'),
-          _Choice('Женщина', _sex == 'female',
-              () => setState(() => _sex = 'female')),
-          const SizedBox(height: 12),
-          _Choice('Мужчина', _sex == 'male', () => setState(() => _sex = 'male')),
-        ]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _title(
+              'Твой пол?',
+              sub: 'Нужен для точного расчёта обмена веществ.',
+            ),
+            _Choice(
+              'Женщина',
+              _sex == 'female',
+              () => setState(() => _sex = 'female'),
+            ),
+            const SizedBox(height: 12),
+            _Choice(
+              'Мужчина',
+              _sex == 'male',
+              () => setState(() => _sex = 'male'),
+            ),
+          ],
+        );
       case _Step.age:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _title('Сколько тебе лет?'),
-          _numField(_age, 'лет', decimal: false),
-        ]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _title('Сколько тебе лет?'),
+            _numField(_age, 'лет', decimal: false),
+          ],
+        );
       case _Step.height:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _title('Какой у тебя рост?'),
-          _numField(_height, 'см', decimal: false),
-        ]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _title('Какой у тебя рост?'),
+            _numField(_height, 'см', decimal: false),
+          ],
+        );
       case _Step.weight:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _title('Сколько ты весишь сейчас?'),
-          _numField(_weight, 'кг'),
-        ]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _title('Сколько ты весишь сейчас?'),
+            _numField(_weight, 'кг'),
+          ],
+        );
       case _Step.target:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _title('До какого веса хочешь дойти?',
-              sub: 'Реалистичная цель — залог успеха.'),
-          _numField(_target, 'кг'),
-        ]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _title(
+              'До какого веса хочешь дойти?',
+              sub: 'Реалистичная цель — залог успеха.',
+            ),
+            _numField(_target, 'кг'),
+          ],
+        );
       case _Step.girths:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _title('Замеры тела',
-              sub: 'Необязательно, в сантиметрах. Помогут видеть прогресс, когда вес стоит.'),
-          _girth(_waist, 'Талия'),
-          const SizedBox(height: 12),
-          _girth(_chest, 'Грудная клетка'),
-          const SizedBox(height: 12),
-          _girth(_hips, 'Бёдра'),
-        ]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _title(
+              'Замеры тела',
+              sub:
+                  'Необязательно, в сантиметрах. Помогут видеть прогресс, когда вес стоит.',
+            ),
+            _girth(_waist, 'Талия'),
+            const SizedBox(height: 12),
+            _girth(_chest, 'Грудная клетка'),
+            const SizedBox(height: 12),
+            _girth(_hips, 'Бёдра'),
+          ],
+        );
       case _Step.weeks:
         final p = _tryProfile();
         final w = p?.weightKg ?? 70;
@@ -420,65 +523,94 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         final lose = (w - t).clamp(0, 500);
         final perWeek = _weeks == 0 ? 0 : lose / _weeks;
         final safe = perWeek <= NutritionCalculator.maxWeeklyLossKg(w);
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _title('За какой срок?',
-              sub: 'Скинуть ${_fmt(lose.toDouble())} кг. Безопасный темп — до 1% веса в неделю.'),
-          Center(
-            child: Text('$_weeks нед.',
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _title(
+              'За какой срок?',
+              sub:
+                  'Скинуть ${_fmt(lose.toDouble())} кг. Безопасный темп — до 1% веса в неделю.',
+            ),
+            Center(
+              child: Text(
+                '$_weeks нед.',
                 style: const TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primary)),
-          ),
-          Slider(
-            value: _weeks.toDouble(),
-            min: 2,
-            max: 52,
-            divisions: 50,
-            activeColor: AppColors.primary,
-            onChanged: (v) => setState(() {
-              _weeks = v.round();
-              _error = null;
-            }),
-          ),
-          Center(
-            child: Text(
-              lose == 0
-                  ? 'Будем держать вес'
-                  : '≈ ${perWeek.toStringAsFixed(2)} кг в неделю'
-                      '${safe ? '' : ' — многовато, я смягчу темп'}',
-              style: TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+            Slider(
+              value: _weeks.toDouble(),
+              min: 2,
+              max: 52,
+              divisions: 50,
+              activeColor: AppColors.primary,
+              onChanged: (v) => setState(() {
+                _weeks = v.round();
+                _error = null;
+              }),
+            ),
+            Center(
+              child: Text(
+                lose == 0
+                    ? 'Будем держать вес'
+                    : '≈ ${perWeek.toStringAsFixed(2)} кг в неделю'
+                          '${safe ? '' : ' — многовато, я смягчу темп'}',
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
-                  color: safe ? AppColors.textSoft : AppColors.accentDark),
+                  color: safe ? AppColors.textSoft : AppColors.accentDark,
+                ),
+              ),
             ),
-          ),
-        ]);
+          ],
+        );
       case _Step.training:
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _title('Время для тренировок',
-              sub: 'Сколько минут в день и когда тебе удобнее?'),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final m in const [10, 20, 30, 45, 60])
-                _Pill('$m мин', _minutes == m, () => setState(() => _minutes = m)),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              _Pill('Утром', _slot == 'morning',
-                  () => setState(() => _slot = 'morning')),
-              _Pill('Днём', _slot == 'day', () => setState(() => _slot = 'day')),
-              _Pill('Вечером', _slot == 'evening',
-                  () => setState(() => _slot = 'evening')),
-            ],
-          ),
-        ]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _title(
+              'Время для тренировок',
+              sub: 'Сколько минут в день и когда тебе удобнее?',
+            ),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final m in const [10, 20, 30, 45, 60])
+                  _Pill(
+                    '$m мин',
+                    _minutes == m,
+                    () => setState(() => _minutes = m),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                _Pill(
+                  'Утром',
+                  _slot == 'morning',
+                  () => setState(() => _slot = 'morning'),
+                ),
+                _Pill(
+                  'Днём',
+                  _slot == 'day',
+                  () => setState(() => _slot = 'day'),
+                ),
+                _Pill(
+                  'Вечером',
+                  _slot == 'evening',
+                  () => setState(() => _slot = 'evening'),
+                ),
+              ],
+            ),
+          ],
+        );
       case _Step.result:
         return _result();
     }
@@ -486,93 +618,127 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Profile? _tryProfile() {
     final w = Validators.parse(_weight.text);
-    return w == null ? null : Profile(
-        name: '', sex: _sex, birthYear: 1990, heightCm: _h, weightKg: w,
-        targetWeightKg: w);
+    return w == null
+        ? null
+        : Profile(
+            name: '',
+            sex: _sex,
+            birthYear: 1990,
+            heightCm: _h,
+            weightKg: w,
+            targetWeightKg: w,
+          );
   }
 
   Widget _girth(TextEditingController c, String label) => TextField(
-        controller: c,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-          LengthLimitingTextInputFormatter(6),
-        ],
-        onChanged: (_) => setState(() => _error = null),
-        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-        decoration: _dec(label: label, suffix: 'см'),
-      );
+    controller: c,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    inputFormatters: [
+      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+      LengthLimitingTextInputFormatter(6),
+    ],
+    onChanged: (_) => setState(() => _error = null),
+    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+    decoration: _dec(label: label, suffix: 'см'),
+  );
 
   Widget _result() {
     final n = _norm!;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _title('Твоя норма готова!'),
-      Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: AppColors.primarySoft,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.primaryLine, width: 1.5),
-        ),
-        child: Column(children: [
-          Text('${n.kcal}',
-              style: const TextStyle(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _title('Твоя норма готова!'),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: AppColors.primarySoft,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppColors.primaryLine, width: 1.5),
+          ),
+          child: Column(
+            children: [
+              Text(
+                '${n.kcal}',
+                style: const TextStyle(
                   fontSize: 52,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary)),
-          const Text('ккал в день',
-              style: TextStyle(
+                  color: AppColors.primary,
+                ),
+              ),
+              const Text(
+                'ккал в день',
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textSoft)),
-          const SizedBox(height: 16),
-          Row(children: [
-            _Macro('Белки', n.proteinG, AppColors.accent),
-            _Macro('Жиры', n.fatG, AppColors.gold),
-            _Macro('Углеводы', n.carbsG, AppColors.mint),
-          ]),
-        ]),
-      ),
-      const SizedBox(height: 14),
-      Text(
-        'Обмен в покое ${n.bmr} ккал, с учётом активности ${n.tdee} ккал. '
-        'Дефицит ${n.deficitKcal} ккал, это около ${n.weeklyLossKg.toStringAsFixed(2)} кг в неделю.',
-        style: const TextStyle(
+                  color: AppColors.textSoft,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  _Macro('Белки', n.proteinG, AppColors.accent),
+                  _Macro('Жиры', n.fatG, AppColors.gold),
+                  _Macro('Углеводы', n.carbsG, AppColors.mint),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          'Обмен в покое ${n.bmr} ккал, с учётом активности ${n.tdee} ккал. '
+          'Дефицит ${n.deficitKcal} ккал, это около ${n.weeklyLossKg.toStringAsFixed(2)} кг в неделю.',
+          style: const TextStyle(
             fontSize: 14,
             height: 1.4,
             fontWeight: FontWeight.w700,
-            color: AppColors.textSoft),
-      ),
-      for (final note in n.notes)
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.accentSoft,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.info_rounded,
-                  color: AppColors.accentDark, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                  child: Text(note,
-                      style: const TextStyle(
-                          fontSize: 14,
-                          height: 1.35,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.text))),
-            ]),
+            color: AppColors.textSoft,
           ),
         ),
-      const SizedBox(height: 10),
-      const Text(
-        'Это ориентир, а не медицинское назначение. При заболеваниях проконсультируйся с врачом.',
-        style: TextStyle(
-            fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSoft),
-      ),
-    ]);
+        for (final note in n.notes)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.accentSoft,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.info_rounded,
+                    color: AppColors.accentDark,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      note,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.35,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 10),
+        const Text(
+          'Это ориентир, а не медицинское назначение. При заболеваниях проконсультируйся с врачом.',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textSoft,
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -584,17 +750,27 @@ class _Macro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Column(children: [
-          Text('$grams г',
-              style: TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w800, color: color)),
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textSoft)),
-        ]),
-      );
+    child: Column(
+      children: [
+        Text(
+          '$grams г',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textSoft,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Choice extends StatelessWidget {
@@ -605,26 +781,30 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 18),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primarySoft : Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-                color: selected ? AppColors.primary : AppColors.border,
-                width: 1.5),
-          ),
-          child: Center(
-            child: Text(label,
-                style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: selected ? AppColors.primary : AppColors.text)),
+    onTap: onTap,
+    child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 18),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.primarySoft : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: selected ? AppColors.primary : AppColors.border,
+          width: 1.5,
+        ),
+      ),
+      child: Center(
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: selected ? AppColors.primary : AppColors.text,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Pill extends StatelessWidget {
@@ -635,21 +815,25 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primarySoft : Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-                color: selected ? AppColors.primary : AppColors.border,
-                width: 1.5),
-          ),
-          child: Text(label,
-              style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: selected ? AppColors.primary : AppColors.text)),
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.primarySoft : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: selected ? AppColors.primary : AppColors.border,
+          width: 1.5,
         ),
-      );
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w800,
+          color: selected ? AppColors.primary : AppColors.text,
+        ),
+      ),
+    ),
+  );
 }

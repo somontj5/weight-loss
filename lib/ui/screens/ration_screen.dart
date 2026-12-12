@@ -96,12 +96,17 @@ class _RationScreenState extends State<RationScreen> {
             child: Row(
               children: [
                 const Expanded(
-                  child: Text(
-                    'Рацион',
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.text,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Рацион',
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.text,
+                      ),
                     ),
                   ),
                 ),
@@ -130,7 +135,11 @@ class _RationScreenState extends State<RationScreen> {
                     child: GestureDetector(
                       onTap: () => setState(() => _day = i),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 6,
+                        ),
+                        constraints: const BoxConstraints(minHeight: 48),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: _day == i ? AppColors.primary : Colors.white,
@@ -142,14 +151,18 @@ class _RationScreenState extends State<RationScreen> {
                             width: 1.5,
                           ),
                         ),
-                        child: Text(
-                          _names[i],
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: _day == i
-                                ? Colors.white
-                                : AppColors.textSoft,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _names[i],
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: _day == i
+                                  ? Colors.white
+                                  : AppColors.textSoft,
+                            ),
                           ),
                         ),
                       ),
@@ -215,8 +228,8 @@ class _RationScreenState extends State<RationScreen> {
       return Center(child: _workingBar());
     }
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

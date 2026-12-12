@@ -62,6 +62,16 @@ class FittyBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = _look(kind);
+    // Плашка и так крупная: при огромном системном шрифте не растим её дальше.
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+      ),
+      child: _card(look),
+    );
+  }
+
+  Widget _card(_Look look) {
     return Material(
       color: look.bg,
       borderRadius: BorderRadius.circular(24),

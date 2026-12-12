@@ -12,7 +12,11 @@ import 'package:weightloss/ui/widgets/chunky_button.dart';
 /// приложениях. Регистрация заново не нужна. Закрывается результатом `true`,
 /// если данные сохранены.
 class ProfileEditScreen extends StatefulWidget {
-  const ProfileEditScreen({super.key, required this.initial, this.initialWeeks});
+  const ProfileEditScreen({
+    super.key,
+    required this.initial,
+    this.initialWeeks,
+  });
 
   final Profile initial;
   final int? initialWeeks;
@@ -60,7 +64,16 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _age, _height, _weight, _target, _waist, _chest, _hips]) {
+    for (final c in [
+      _name,
+      _age,
+      _height,
+      _weight,
+      _target,
+      _waist,
+      _chest,
+      _hips,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -78,8 +91,11 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       ..['age'] = Validators.age(_age.text)
       ..['height'] = Validators.height(_height.text)
       ..['weight'] = Validators.weight(_weight.text)
-      ..['target'] =
-          Validators.targetWeight(_target.text, weightKg: w, heightCm: h)
+      ..['target'] = Validators.targetWeight(
+        _target.text,
+        weightKg: w,
+        heightCm: h,
+      )
       ..['waist'] = Validators.girth(_waist.text)
       ..['chest'] = Validators.girth(_chest.text)
       ..['hips'] = Validators.girth(_hips.text)
@@ -146,8 +162,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text('Мои данные',
-            style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text(
+          'Мои данные',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
       ),
       body: Column(
         children: [
@@ -157,55 +175,95 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: [
                 _Section('О тебе', [
-                  _field(_name, 'Имя', 'name',
-                      capitalization: TextCapitalization.words),
+                  _field(
+                    _name,
+                    'Имя',
+                    'name',
+                    capitalization: TextCapitalization.words,
+                  ),
                   const SizedBox(height: 14),
-                  Row(children: [
-                    Expanded(
-                        child: _Choice('Женщина', _sex == 'female',
-                            () => setState(() => _sex = 'female'))),
-                    const SizedBox(width: 10),
-                    Expanded(
-                        child: _Choice('Мужчина', _sex == 'male',
-                            () => setState(() => _sex = 'male'))),
-                  ]),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _Choice(
+                          'Женщина',
+                          _sex == 'female',
+                          () => setState(() => _sex = 'female'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _Choice(
+                          'Мужчина',
+                          _sex == 'male',
+                          () => setState(() => _sex = 'male'),
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 14),
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Expanded(
-                        child: _field(_age, 'Возраст', 'age',
-                            unit: 'лет', decimal: false)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                        child: _field(_height, 'Рост', 'height',
-                            unit: 'см', decimal: false)),
-                  ]),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _field(
+                          _age,
+                          'Возраст',
+                          'age',
+                          unit: 'лет',
+                          decimal: false,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _field(
+                          _height,
+                          'Рост',
+                          'height',
+                          unit: 'см',
+                          decimal: false,
+                        ),
+                      ),
+                    ],
+                  ),
                 ]),
                 const SizedBox(height: 14),
                 _Section('Цель', [
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Expanded(
-                        child: _field(_weight, 'Вес сейчас', 'weight',
-                            unit: 'кг')),
-                    const SizedBox(width: 12),
-                    Expanded(
-                        child: _field(_target, 'Хочу прийти к', 'target',
-                            unit: 'кг')),
-                  ]),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _field(_weight, 'Вес', 'weight', unit: 'кг'),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _field(_target, 'Цель', 'target', unit: 'кг'),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 16),
-                  Row(children: [
-                    const Expanded(
-                      child: Text('Срок',
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Срок',
                           style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.text)),
-                    ),
-                    Text('$_weeks нед.',
-                        style: const TextStyle(
-                            fontSize: 18,
+                            fontSize: 15,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primary)),
-                  ]),
+                            color: AppColors.text,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '$_weeks нед.',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
                   Slider(
                     value: _weeks.toDouble(),
                     min: 2,
@@ -218,33 +276,54 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                     lose == 0
                         ? 'Будем держать вес'
                         : '≈ ${perWeek.toStringAsFixed(2)} кг в неделю'
-                            '${safe ? '' : ' — многовато, я смягчу темп'}',
+                              '${safe ? '' : ' — многовато, я смягчу темп'}',
                     style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: safe ? AppColors.textSoft : AppColors.accentDark),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: safe ? AppColors.textSoft : AppColors.accentDark,
+                    ),
                   ),
                 ]),
                 const SizedBox(height: 14),
                 _Section('Тренировки', [
                   const _Label('Сколько минут в день'),
                   const SizedBox(height: 8),
-                  Wrap(spacing: 10, runSpacing: 10, children: [
-                    for (final m in const [10, 20, 30, 45, 60])
-                      _Pill('$m мин', _minutes == m,
-                          () => setState(() => _minutes = m)),
-                  ]),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final m in const [10, 20, 30, 45, 60])
+                        _Pill(
+                          '$m мин',
+                          _minutes == m,
+                          () => setState(() => _minutes = m),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   const _Label('Когда удобнее'),
                   const SizedBox(height: 8),
-                  Wrap(spacing: 10, runSpacing: 10, children: [
-                    _Pill('Утром', _slot == 'morning',
-                        () => setState(() => _slot = 'morning')),
-                    _Pill('Днём', _slot == 'day',
-                        () => setState(() => _slot = 'day')),
-                    _Pill('Вечером', _slot == 'evening',
-                        () => setState(() => _slot = 'evening')),
-                  ]),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      _Pill(
+                        'Утром',
+                        _slot == 'morning',
+                        () => setState(() => _slot = 'morning'),
+                      ),
+                      _Pill(
+                        'Днём',
+                        _slot == 'day',
+                        () => setState(() => _slot = 'day'),
+                      ),
+                      _Pill(
+                        'Вечером',
+                        _slot == 'evening',
+                        () => setState(() => _slot = 'evening'),
+                      ),
+                    ],
+                  ),
                 ]),
                 const SizedBox(height: 14),
                 _Section('Замеры тела (необязательно)', [
@@ -261,44 +340,57 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
             decoration: const BoxDecoration(
               color: Colors.white,
-              border:
-                  Border(top: BorderSide(color: AppColors.border, width: 1.5)),
+              border: Border(
+                top: BorderSide(color: AppColors.border, width: 1.5),
+              ),
             ),
             child: SafeArea(
               top: false,
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                if (_saveError != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(_saveError!,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_saveError != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        _saveError!,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                            color: AppColors.danger,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14)),
-                  ),
-                ChunkyButton(
-                  size: 54,
-                  width: double.infinity,
-                  circle: false,
-                  radius: 18,
-                  color: AppColors.primary,
-                  shadowColor: AppColors.primaryDark,
-                  onTap: _saving ? null : _save,
-                  child: _saving
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 3, color: Colors.white))
-                      : const Text('СОХРАНИТЬ',
-                          style: TextStyle(
+                          color: AppColors.danger,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ChunkyButton(
+                    size: 54,
+                    width: double.infinity,
+                    circle: false,
+                    radius: 18,
+                    color: AppColors.primary,
+                    shadowColor: AppColors.primaryDark,
+                    onTap: _saving ? null : _save,
+                    child: _saving
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 3,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text(
+                            'СОХРАНИТЬ',
+                            style: TextStyle(
                               fontSize: 17,
                               letterSpacing: 0.8,
                               fontWeight: FontWeight.w800,
-                              color: Colors.white)),
-                ),
-              ]),
+                              color: Colors.white,
+                            ),
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -318,12 +410,14 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     return TextField(
       controller: c,
       textCapitalization: capitalization,
-      keyboardType:
-          numeric ? TextInputType.numberWithOptions(decimal: decimal) : null,
+      keyboardType: numeric
+          ? TextInputType.numberWithOptions(decimal: decimal)
+          : null,
       inputFormatters: numeric
           ? [
               FilteringTextInputFormatter.allow(
-                  RegExp(decimal ? r'[0-9.,]' : r'[0-9]')),
+                RegExp(decimal ? r'[0-9.,]' : r'[0-9]'),
+              ),
               LengthLimitingTextInputFormatter(6),
             ]
           : null,
@@ -339,20 +433,26 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         errorMaxLines: 3,
         filled: true,
         fillColor: AppColors.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.border, width: 1.5)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.border, width: 1.5),
+        ),
         focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
         errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.danger, width: 1.5)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+        ),
         focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: AppColors.danger, width: 1.5)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
+        ),
       ),
     );
   }
@@ -365,25 +465,28 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border, width: 1.5),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: AppColors.border, width: 1.5),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: AppColors.text,
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title,
-                style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.text)),
-            const SizedBox(height: 14),
-            ...children,
-          ],
-        ),
-      );
+        const SizedBox(height: 14),
+        ...children,
+      ],
+    ),
+  );
 }
 
 class _Label extends StatelessWidget {
@@ -391,11 +494,14 @@ class _Label extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w800,
-          color: AppColors.textSoft));
+  Widget build(BuildContext context) => Text(
+    text,
+    style: const TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w800,
+      color: AppColors.textSoft,
+    ),
+  );
 }
 
 class _Choice extends StatelessWidget {
@@ -406,25 +512,29 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primarySoft : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-                color: selected ? AppColors.primary : AppColors.border,
-                width: 1.5),
-          ),
-          child: Center(
-            child: Text(label,
-                style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: selected ? AppColors.primary : AppColors.text)),
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.primarySoft : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: selected ? AppColors.primary : AppColors.border,
+          width: 1.5,
+        ),
+      ),
+      child: Center(
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: selected ? AppColors.primary : AppColors.text,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Pill extends StatelessWidget {
@@ -435,21 +545,25 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primarySoft : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-                color: selected ? AppColors.primary : AppColors.border,
-                width: 1.5),
-          ),
-          child: Text(label,
-              style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: selected ? AppColors.primary : AppColors.text)),
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.primarySoft : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: selected ? AppColors.primary : AppColors.border,
+          width: 1.5,
         ),
-      );
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+          color: selected ? AppColors.primary : AppColors.text,
+        ),
+      ),
+    ),
+  );
 }

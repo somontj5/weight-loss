@@ -30,8 +30,9 @@ class VoiceBubble extends StatelessWidget {
 
     final user = message.isUser;
     final fg = user ? Colors.white : AppColors.primary;
-    final fgSoft =
-        user ? Colors.white.withValues(alpha: 0.45) : AppColors.borderDark;
+    final fgSoft = user
+        ? Colors.white.withValues(alpha: 0.45)
+        : AppColors.borderDark;
 
     return SizedBox(
       width: 230,
@@ -66,8 +67,7 @@ class VoiceBubble extends StatelessWidget {
                   inactiveColor: fgSoft,
                   onSeek: (p) => playback.seek(
                     message.id,
-                    Duration(
-                        milliseconds: (total.inMilliseconds * p).round()),
+                    Duration(milliseconds: (total.inMilliseconds * p).round()),
                   ),
                 ),
                 const SizedBox(height: 2),

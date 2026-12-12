@@ -181,6 +181,19 @@ class AppDeps {
     keyStore,
   );
 
+  /// Для тестов: своя база (например, в памяти).
+  factory AppDeps.withDatabase(
+    AppDatabase db, {
+    NotificationGateway? gateway,
+    KeyStore? keyStore,
+  }) => AppDeps._(
+    db,
+    AiConfig.defaults,
+    ContextConfig.defaults,
+    gateway,
+    keyStore,
+  );
+
   final AppDatabase db;
   final AiConfig aiConfig;
   final ContextConfig contextConfig;

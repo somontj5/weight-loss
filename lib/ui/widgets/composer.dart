@@ -236,8 +236,11 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 1.5),
                     ),
-                    child: const Icon(Icons.close_rounded,
-                        size: 14, color: Colors.white),
+                    child: const Icon(
+                      Icons.close_rounded,
+                      size: 14,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -259,8 +262,11 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
             color: AppColors.primarySoft,
             shadowColor: AppColors.primaryLine,
             onTap: widget.onAttach,
-            child: const Icon(Icons.add_photo_alternate_rounded,
-                color: AppColors.primary, size: 26),
+            child: const Icon(
+              Icons.add_photo_alternate_rounded,
+              color: AppColors.primary,
+              size: 26,
+            ),
           ),
         ),
         const SizedBox(width: 10),
@@ -286,7 +292,10 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                 color: AppColors.text,
               ),
               decoration: const InputDecoration(
-                hintText: 'Напиши Fitty...',
+                filled: false,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                hintText: 'Сообщение...',
                 hintStyle: TextStyle(
                   color: AppColors.textSoft,
                   fontWeight: FontWeight.w700,
@@ -311,8 +320,11 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                     color: AppColors.primary,
                     shadowColor: AppColors.primaryDark,
                     onTap: _send,
-                    child: const Icon(Icons.send_rounded,
-                        color: Colors.white, size: 22),
+                    child: const Icon(
+                      Icons.send_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
                   )
                 : _micButton(),
           ),
@@ -382,8 +394,11 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                             child: const SizedBox(
                               width: 42,
                               height: 42,
-                              child: Icon(Icons.delete_outline_rounded,
-                                  color: AppColors.danger, size: 26),
+                              child: Icon(
+                                Icons.delete_outline_rounded,
+                                color: AppColors.danger,
+                                size: 26,
+                              ),
                             ),
                           )
                         else
@@ -398,7 +413,8 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                                   height: 12 + _pulse.value * 2,
                                   decoration: BoxDecoration(
                                     color: AppColors.danger.withValues(
-                                        alpha: 0.55 + _pulse.value * 0.45),
+                                      alpha: 0.55 + _pulse.value * 0.45,
+                                    ),
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -438,8 +454,11 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.chevron_left_rounded,
-                                      color: AppColors.textSoft, size: 22),
+                                  Icon(
+                                    Icons.chevron_left_rounded,
+                                    color: AppColors.textSoft,
+                                    size: 22,
+                                  ),
                                   Text(
                                     'Отмена',
                                     style: TextStyle(
@@ -495,11 +514,16 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.lock_outline_rounded,
-                          size: 20, color: AppColors.textSoft),
-                      Icon(Icons.keyboard_arrow_up_rounded,
-                          size: 20,
-                          color: AppColors.textSoft.withValues(alpha: 0.7)),
+                      const Icon(
+                        Icons.lock_outline_rounded,
+                        size: 20,
+                        color: AppColors.textSoft,
+                      ),
+                      Icon(
+                        Icons.keyboard_arrow_up_rounded,
+                        size: 20,
+                        color: AppColors.textSoft.withValues(alpha: 0.7),
+                      ),
                     ],
                   ),
                 ),
@@ -556,8 +580,11 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                 color: AppColors.accent,
                 shape: BoxShape.circle,
               ),
-              child:
-                  const Icon(Icons.mic_rounded, color: Colors.white, size: 26),
+              child: const Icon(
+                Icons.mic_rounded,
+                color: Colors.white,
+                size: 26,
+              ),
             ),
           ],
         ),

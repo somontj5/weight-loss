@@ -15,10 +15,9 @@ class ChatImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget broken(BuildContext c, Object e, StackTrace? s) => Container(
-          color: AppColors.surface,
-          child: const Icon(Icons.broken_image_rounded,
-              color: AppColors.textSoft),
-        );
+      color: AppColors.surface,
+      child: const Icon(Icons.broken_image_rounded, color: AppColors.textSoft),
+    );
     if (kIsWeb) {
       return Image.network(path, fit: fit, errorBuilder: broken);
     }

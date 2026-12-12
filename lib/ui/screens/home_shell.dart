@@ -126,9 +126,9 @@ class _NavItem extends StatelessWidget {
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
-                textScaler: MediaQuery.textScalerOf(context).clamp(
-                  maxScaleFactor: 1.15,
-                ),
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.15),
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,

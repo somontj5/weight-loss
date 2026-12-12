@@ -66,8 +66,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) setState(() => _quota = null);
       return;
     }
-    final q = await app.deps.quota
-        .remainingByModel(keyIds: [for (final k in keys) k.id]);
+    final q = await app.deps.quota.remainingByModel(
+      keyIds: [for (final k in keys) k.id],
+    );
     if (mounted) setState(() => _quota = q);
   }
 
@@ -148,10 +149,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (initial == null) return;
     final res = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => ProfileEditScreen(
-          initial: initial,
-          initialWeeks: app.goal?.weeks,
-        ),
+        builder: (_) =>
+            ProfileEditScreen(initial: initial, initialWeeks: app.goal?.weeks),
       ),
     );
     if (res == true) {
@@ -357,8 +356,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(
                     children: [
-                      const Icon(Icons.key_rounded,
-                          size: 18, color: AppColors.textSoft),
+                      const Icon(
+                        Icons.key_rounded,
+                        size: 18,
+                        color: AppColors.textSoft,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -374,8 +376,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           await _loadQuota();
                           if (mounted) setState(() {});
                         },
-                        icon: const Icon(Icons.close_rounded,
-                            color: AppColors.danger),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: AppColors.danger,
+                        ),
                       ),
                     ],
                   ),
@@ -424,10 +428,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('Отмена')),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Отмена'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, c.text),
-              child: const Text('Проверить и добавить')),
+            onPressed: () => Navigator.pop(ctx, c.text),
+            child: const Text('Проверить и добавить'),
+          ),
         ],
       ),
     );
@@ -458,12 +465,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _loadQuota();
     if (!mounted) return;
     setState(() => _busy = false);
-    _toast([
-      'Добавлено: $added',
-      if (good.length > added) 'уже были: ${good.length - added}',
-      if (bad > 0) 'не подошло: $bad',
-      if (unknown > 0) 'без проверки (нет сети): $unknown',
-    ].join(', '));
+    _toast(
+      [
+        'Добавлено: $added',
+        if (good.length > added) 'уже были: ${good.length - added}',
+        if (bad > 0) 'не подошло: $bad',
+        if (unknown > 0) 'без проверки (нет сети): $unknown',
+      ].join(', '),
+    );
   }
 }
 

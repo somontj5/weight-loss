@@ -31,7 +31,8 @@ class MessageBubble extends StatelessWidget {
         border: user
             ? null
             : const Border.fromBorderSide(
-                BorderSide(color: AppColors.border, width: 1.5)),
+                BorderSide(color: AppColors.border, width: 1.5),
+              ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -42,7 +43,11 @@ class MessageBubble extends StatelessWidget {
           if (message.hasAudio)
             Padding(
               padding: EdgeInsets.fromLTRB(
-                  message.hasImages ? 8 : 0, message.hasImages ? 8 : 0, 8, 0),
+                message.hasImages ? 8 : 0,
+                message.hasImages ? 8 : 0,
+                8,
+                0,
+              ),
               child: VoiceBubble(message: message),
             ),
           if (message.text.isNotEmpty)
@@ -70,14 +75,12 @@ class MessageBubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
-        mainAxisAlignment:
-            user ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: user
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (!user) ...[
-            const FittyAvatar(size: 36),
-            const SizedBox(width: 8),
-          ],
+          if (!user) ...[const FittyAvatar(size: 36), const SizedBox(width: 8)],
           Flexible(child: bubble),
         ],
       ),
@@ -132,39 +135,56 @@ class _ImageGrid extends StatelessWidget {
     if (n == 1) return tile(0, w, w * 0.85);
     if (n == 2) {
       final tw = (w - gap) / 2;
-      return Row(mainAxisSize: MainAxisSize.min, children: [
-        tile(0, tw, tw * 1.25),
-        const SizedBox(width: gap),
-        tile(1, tw, tw * 1.25),
-      ]);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          tile(0, tw, tw * 1.25),
+          const SizedBox(width: gap),
+          tile(1, tw, tw * 1.25),
+        ],
+      );
     }
     if (n == 3) {
       final tw = (w - gap) / 2;
-      return Row(mainAxisSize: MainAxisSize.min, children: [
-        tile(0, tw, tw * 2 + gap),
-        const SizedBox(width: gap),
-        Column(children: [
-          tile(1, tw, tw),
-          const SizedBox(height: gap),
-          tile(2, tw, tw),
-        ]),
-      ]);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          tile(0, tw, tw * 2 + gap),
+          const SizedBox(width: gap),
+          Column(
+            children: [
+              tile(1, tw, tw),
+              const SizedBox(height: gap),
+              tile(2, tw, tw),
+            ],
+          ),
+        ],
+      );
     }
     // 4+ : сетка 2x2, на последней плитке счётчик «ещё»
     final tw = (w - gap) / 2;
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        tile(0, tw, tw),
-        const SizedBox(width: gap),
-        tile(1, tw, tw),
-      ]),
-      const SizedBox(height: gap),
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        tile(2, tw, tw),
-        const SizedBox(width: gap),
-        tile(3, tw, tw, extra: n - 4),
-      ]),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            tile(0, tw, tw),
+            const SizedBox(width: gap),
+            tile(1, tw, tw),
+          ],
+        ),
+        const SizedBox(height: gap),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            tile(2, tw, tw),
+            const SizedBox(width: gap),
+            tile(3, tw, tw, extra: n - 4),
+          ],
+        ),
+      ],
+    );
   }
 }
 

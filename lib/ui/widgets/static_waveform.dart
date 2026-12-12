@@ -19,27 +19,29 @@ class StaticWaveform extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      void seek(Offset p) {
-        if (onSeek == null || c.maxWidth <= 0) return;
-        onSeek!((p.dx / c.maxWidth).clamp(0.0, 1.0));
-      }
+    return LayoutBuilder(
+      builder: (context, c) {
+        void seek(Offset p) {
+          if (onSeek == null || c.maxWidth <= 0) return;
+          onSeek!((p.dx / c.maxWidth).clamp(0.0, 1.0));
+        }
 
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (d) => seek(d.localPosition),
-        onHorizontalDragUpdate: (d) => seek(d.localPosition),
-        child: CustomPaint(
-          size: Size(c.maxWidth, 30),
-          painter: _StaticPainter(
-            bars: bars,
-            progress: progress,
-            active: activeColor,
-            inactive: inactiveColor,
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (d) => seek(d.localPosition),
+          onHorizontalDragUpdate: (d) => seek(d.localPosition),
+          child: CustomPaint(
+            size: Size(c.maxWidth, 30),
+            painter: _StaticPainter(
+              bars: bars,
+              progress: progress,
+              active: activeColor,
+              inactive: inactiveColor,
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
 

@@ -88,11 +88,13 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Отмена')),
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Отмена'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Записать')),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Записать'),
+          ),
         ],
       ),
     );
@@ -114,18 +116,27 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.card,
         elevation: 0,
-        title: const Text('Тренировки',
-            style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text(
+          'Тренировки',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         onPressed: _addManual,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Записать',
-            style: TextStyle(fontWeight: FontWeight.w800)),
+        label: const Text(
+          'Записать',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
@@ -140,25 +151,28 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('За 7 дней',
-                    style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                const Text(
+                  'За 7 дней',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 6),
                 Text(
                   '${week.length} трен. · $wMin мин · ~$wKcal ккал',
                   style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primaryDark),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primaryDark,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 const Text(
                   'Занимайся по любому видео на YouTube, а потом расскажи Fitty в чате: сколько минут и что делал(а). Он сам всё запишет.',
                   style: TextStyle(
-                      fontSize: 14,
-                      height: 1.35,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textSoft),
+                    fontSize: 14,
+                    height: 1.35,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSoft,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 TextButton.icon(
@@ -174,10 +188,13 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
             const Padding(
               padding: EdgeInsets.all(24),
               child: Center(
-                child: Text('Пока тренировок нет',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textSoft)),
+                child: Text(
+                  'Пока тренировок нет',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textSoft,
+                  ),
+                ),
               ),
             ),
           for (final e in _list)
@@ -189,8 +206,9 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 padding: const EdgeInsets.only(right: 20),
                 margin: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(
-                    color: AppColors.danger,
-                    borderRadius: BorderRadius.circular(16)),
+                  color: AppColors.danger,
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 child: const Icon(Icons.delete_rounded, color: Colors.white),
               ),
               onDismissed: (_) => _log?.remove(e.id),
@@ -204,35 +222,50 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.fitness_center_rounded,
-                        color: AppColors.primary),
+                    const Icon(
+                      Icons.fitness_center_rounded,
+                      color: AppColors.primary,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(e.title,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 15)),
+                          Text(
+                            e.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                            ),
+                          ),
                           const SizedBox(height: 2),
-                          Text(_dayLabel(e.date),
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textSoft)),
+                          Text(
+                            _dayLabel(e.date),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textSoft,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text('${e.minutes} мин',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.primary)),
-                        Text('~${e.kcal} ккал',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textSoft)),
+                        Text(
+                          '${e.minutes} мин',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        Text(
+                          '~${e.kcal} ккал',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textSoft,
+                          ),
+                        ),
                       ],
                     ),
                   ],

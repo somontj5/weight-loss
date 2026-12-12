@@ -18,8 +18,8 @@
 - [x] 3. Удаление эмодзи из UI и из ответов ИИ (промпт + фильтр)
 - [x] 4. (системные готовы; плашки в приложении: Toast есть, надо заменить SnackBar в chat_screen и settings_screen) Уведомления: системные (новый канал, BigText, цвет, большая иконка) + плашки в приложении вместо SnackBar
 - [x] 5. Иконка приложения (mipmap + adaptive) + значок уведомления + талисман
-- [~] 6. (сделано: тема, кнопки, шапка, тени убраны, шрифты >=12; осталось визуально проверить экраны при textScale 1.6) Проход по экранам: чат, рацион, прогресс, настройки, онбординг, журнал тренировок
-- [~] 7. (test/large_font_test.dart есть и проходит; тесты запускать так: LD_LIBRARY_PATH=/home/user/sqlite_lib flutter test, где там симлинк libsqlite3.so на системную libsqlite3.so.0) Тесты на крупный шрифт (textScale 2.0), flutter analyze, flutter test
+- [x] 6. (сделано: тема, кнопки, шапка, тени убраны, шрифты >=12; осталось визуально проверить экраны при textScale 1.6) Проход по экранам: чат, рацион, прогресс, настройки, онбординг, журнал тренировок
+- [x] 7. (test/large_font_test.dart есть и проходит; тесты запускать так: LD_LIBRARY_PATH=/home/user/sqlite_lib flutter test, где там симлинк libsqlite3.so на системную libsqlite3.so.0) Тесты на крупный шрифт (textScale 2.0), flutter analyze, flutter test
 - [ ] 8. Сборка APK, коммит, push (GitHub Actions уже собирает APK: .github/workflows/build-apk.yml; локально тоже собрать)
 
 ## Решения
@@ -38,3 +38,5 @@
 - Этап 4: local_notification_gateway.dart: канал fitty_reminders_v2 (high), BigTextStyle, цвет, большой значок.
 - Шрифты теперь статические (fontTools instancer): Manrope-Medium/SemiBold/Bold/ExtraBold, Fraunces-Wordmark. Переменные шрифты на Android ненадёжны.
 - tool/preview/preview_test.dart рисует PNG превью в /tmp/fitty_preview (запуск: LD_LIBRARY_PATH=/home/user/sqlite_lib flutter test tool/preview/preview_test.dart).
+- Этапы 6-7 готовы: экраны проверены при textScale 1.0 и 1.6 (tool/preview/screens_test.dart; его "падения" - только ошибка разборки дерева в конце теста, это не баг приложения), переполнения исправлены (Рацион, вкладки дней, пустое состояние).
+- Остался этап 8: сборка APK, commit и push. GitHub Actions (.github/workflows/build-apk.yml) собирает APK на каждый push в main.

@@ -9,6 +9,7 @@ import 'package:weightloss/ui/widgets/composer.dart';
 import 'package:weightloss/ui/widgets/fitty_avatar.dart';
 import 'package:weightloss/ui/widgets/fitty_banner.dart';
 import 'package:weightloss/ui/widgets/message_bubble.dart';
+import 'package:weightloss/ui/widgets/streak_card.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -83,6 +84,7 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Column(
           children: [
             _Header(typing: chat.isTyping, demo: chat.demoMode),
+            const StreakCard(),
             Expanded(
               child: Container(
                 color: AppColors.surface,

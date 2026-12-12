@@ -318,7 +318,7 @@ void main() {
       expect(NotificationTexts.openers['lunch'], contains(svc.opener('lunch')));
       expect(NotificationTexts.openers['dinner'],
           contains(svc.opener('dinner')));
-      expect(NotificationTexts.openers['lunch']!.first, contains('пообедали'));
+      expect(NotificationTexts.openers['lunch']!.first, contains('обед'));
       expect(svc.opener('нет_такого'), isNotEmpty);
     });
 

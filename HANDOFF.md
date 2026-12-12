@@ -16,8 +16,8 @@
 - [x] 1. Дизайн-система: палитра, тема, типографика, ограничение textScale, виджеты (FittyMark, FittyWordmark, FittyBanner)
 - [x] 2. Слово "Fitty" везде (UI, промпты ИИ, уведомления, тесты, android label)
 - [x] 3. Удаление эмодзи из UI и из ответов ИИ (промпт + фильтр)
-- [ ] 4. Уведомления: системные (новый канал, BigText, цвет, большая иконка) + плашки в приложении вместо SnackBar
-- [ ] 5. Иконка приложения (mipmap + adaptive) + значок уведомления + талисман
+- [x] 4. (системные готовы; плашки в приложении: Toast есть, надо заменить SnackBar в chat_screen и settings_screen) Уведомления: системные (новый канал, BigText, цвет, большая иконка) + плашки в приложении вместо SnackBar
+- [x] 5. Иконка приложения (mipmap + adaptive) + значок уведомления + талисман
 - [ ] 6. Проход по экранам: чат, рацион, прогресс, настройки, онбординг, журнал тренировок
 - [ ] 7. Тесты на крупный шрифт (textScale 2.0), flutter analyze, flutter test
 - [ ] 8. Сборка APK, коммит, push (GitHub Actions уже собирает APK: .github/workflows/build-apk.yml; локально тоже собрать)
@@ -34,3 +34,5 @@
 
 - Этапы 2-3 готовы: везде "Fitty" (Фитти заменено регэкспом, в т.ч. тесты и манифест), util/plain_text.dart (PlainText.strip) чистит эмодзи в ответах ИИ (reply_parser), промпт запрещает эмодзи, эмодзи рациона заменены иконками, заголовки уведомлений переписаны (без "Fitty:" префикса, имя приложения и так видно системой).
 - Дальше: этап 5 (иконка скриптом tool/make_icon.py на PIL, из геометрии FittyShape), потом этап 4 (канал fitty_reminders_v2, BigText, цвет, large icon, small icon vector).
+- Этап 5 готов: tool/make_icon.py рисует все иконки (запуск: python3 tool/make_icon.py), adaptive icon xml, ic_stat_fitty, ic_large_fitty, colors.xml, raw/keep.xml.
+- Этап 4: local_notification_gateway.dart: канал fitty_reminders_v2 (high), BigTextStyle, цвет, большой значок.

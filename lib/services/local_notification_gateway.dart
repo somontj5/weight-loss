@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show Color;
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -16,13 +17,34 @@ class LocalNotificationGateway implements NotificationGateway {
         AndroidFlutterLocalNotificationsPlugin
       >();
 
-  static const _channel = AndroidNotificationDetails(
-    'fitty_reminders',
-    'Напоминания Fitty',
-    channelDescription: 'Напоминания о еде, итогах дня и тренировках',
-    importance: Importance.defaultImportance,
-    priority: Priority.defaultPriority,
-  );
+  static const _channelId = 'fitty_reminders_v2';
+  static const _oldChannels = ['fitty_reminders'];
+  static const _brand = Color(0xFF1E4D3B);
+
+  /// Крупная плашка: сверху экрана (высокая важность), заголовок и весь
+  /// текст развёрнуты, фирменный цвет и большой значок Fitty.
+  static AndroidNotificationDetails _details(String title, String body) {
+    return AndroidNotificationDetails(
+      _channelId,
+      'Напоминания Fitty',
+      channelDescription: 'Напоминания о еде, итогах дня и тренировках',
+      importance: Importance.high,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.reminder,
+      visibility: NotificationVisibility.public,
+      icon: 'ic_stat_fitty',
+      largeIcon: const DrawableResourceAndroidBitmap('ic_large_fitty'),
+      color: _brand,
+      colorized: false,
+      ticker: title,
+      subText: 'Fitty',
+      styleInformation: BigTextStyleInformation(
+        body,
+        contentTitle: title,
+        summaryText: 'Fitty',
+      ),
+    );
+  }
 
   @override
   Future<void> init({required void Function(String payload) onTap}) async {
@@ -32,13 +54,31 @@ class LocalNotificationGateway implements NotificationGateway {
       tz.setLocalLocation(tz.UTC);
       await _p.initialize(
         const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings('ic_stat_fitty'),
         ),
         onDidReceiveNotificationResponse: (r) {
           final pl = r.payload;
           if (pl != null && pl.isNotEmpty) onTap(pl);
         },
       );
+      for (final id in _oldChannels) {
+        try {
+          await _android?.deleteNotificationChannel(id);
+        } catch (_) {}
+      }
+      try {
+        await _android?.createNotificationChannel(
+          const AndroidNotificationChannel(
+            _channelId,
+            'Напоминания Fitty',
+            description: 'Напоминания о еде, итогах дня и тренировках',
+            importance: Importance.high,
+            playSound: true,
+            enableVibration: true,
+            showBadge: true,
+          ),
+        );
+      } catch (_) {}
       _ready = true;
     } catch (e) {
       if (kDebugMode) debugPrint('notifications init: $e');
@@ -91,7 +131,7 @@ class LocalNotificationGateway implements NotificationGateway {
         n.title,
         n.body,
         when,
-        const NotificationDetails(android: _channel),
+        NotificationDetails(android: _details(n.title, n.body)),
         androidScheduleMode: mode,
         payload: n.payload,
       );

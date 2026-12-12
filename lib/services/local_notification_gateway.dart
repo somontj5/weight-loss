@@ -18,7 +18,7 @@ class LocalNotificationGateway implements NotificationGateway {
 
   static const _channel = AndroidNotificationDetails(
     'fitty_reminders',
-    'Напоминания Фитти',
+    'Напоминания Fitty',
     channelDescription: 'Напоминания о еде, итогах дня и тренировках',
     importance: Importance.defaultImportance,
     priority: Priority.defaultPriority,

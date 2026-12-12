@@ -35,7 +35,7 @@ class DispatchResult {
 
   final bool memoryChanged;
 
-  /// Строки, которые код добавляет под ответ Фитти.
+  /// Строки, которые код добавляет под ответ Fitty.
   final List<String> footers;
   final FoodLogOutcome? food;
 

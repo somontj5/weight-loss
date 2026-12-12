@@ -26,7 +26,7 @@ class DataExportService {
       ];
     }
     return {
-      'app': 'FITTY',
+      'app': 'Fitty',
       'formatVersion': formatVersion,
       'schemaVersion': AppDatabase.dbSchemaVersion,
       'exportedAt': DateTime.now().toIso8601String(),

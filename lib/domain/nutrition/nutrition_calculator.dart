@@ -51,7 +51,7 @@ class NutritionCalculator {
   }) =>
       10 * weightKg + 6.25 * heightCm - 5 * age + (female ? -161 : 5);
 
-  /// Коэффициент активности: образ жизни Фитти узнаёт позже в разговоре,
+  /// Коэффициент активности: образ жизни Fitty узнаёт позже в разговоре,
   /// пока берём «малоподвижный» 1.30 + надбавка за время на тренировки.
   static double activityFactor(int trainingMinutes) =>
       1.30 + min(max(trainingMinutes, 0), 90) / 90 * 0.15;

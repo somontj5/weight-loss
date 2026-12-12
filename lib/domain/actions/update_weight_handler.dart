@@ -3,7 +3,7 @@ import 'package:weightloss/domain/weight/weight_service.dart';
 
 /// update_weight: {"type":"update_weight","weight_kg":78.4,"waist_cm":88,
 /// "chest_cm":100,"hips_cm":104,"date":"2026-03-10","confirmed":false}
-/// Код проверяет только технически; о необычном возвращает Фитти.
+/// Код проверяет только технически; о необычном возвращает Fitty.
 class UpdateWeightHandler implements ActionHandler {
   UpdateWeightHandler(this._weight);
   final WeightService _weight;
@@ -23,7 +23,7 @@ class UpdateWeightHandler implements ActionHandler {
     );
     if (o.saved) return weightFooter(null, o);
     if (o.needConfirm) {
-      // Сообщение «уточни у человека» уходит Фитти в следующем контексте
+      // Сообщение «уточни у человека» уходит Fitty в следующем контексте
       // ([ВЕС]: ЖДЁТ ПОДТВЕРЖДЕНИЯ), а человеку показываем мягкую подпись.
       return 'Вес пока не записал: ${o.message?.split(':').first ?? 'нужно уточнить'}. Подтверди, пожалуйста, в чате.';
     }

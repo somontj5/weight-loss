@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:weightloss/domain/entities/memory_fact.dart';
+import 'package:weightloss/util/plain_text.dart';
 
 /// Действие из блока actions.
 class AiAction {
@@ -24,7 +25,7 @@ class ParsedReply {
   final List<AiAction> actions;
   final String? summary;
 
-  /// true — Фитти задал уточняющий вопрос и еду пока не записывает.
+  /// true — Fitty задал уточняющий вопрос и еду пока не записывает.
   final bool clarify;
 
   /// Расшифровка голосового сообщения (если модель слышала аудио).
@@ -81,8 +82,8 @@ class ReplyParser {
       }
     }
     if (j is! Map<String, dynamic>) {
-      return ParsedReply(
-          text: cleaned.isEmpty ? '…' : cleaned, wellFormed: false);
+      final plain = PlainText.strip(cleaned);
+      return ParsedReply(text: plain.isEmpty ? '…' : plain, wellFormed: false);
     }
 
     final actions = <AiAction>[];
@@ -95,7 +96,7 @@ class ReplyParser {
         }
       }
     }
-    var text = (j['reply'] ?? j['text'] ?? '').toString().trim();
+    var text = PlainText.strip((j['reply'] ?? j['text'] ?? '').toString());
     if (text.isEmpty) text = actions.isEmpty ? '…' : 'Запомнил!';
     final summary = j['summary']?.toString().trim();
     final heard = j['heard']?.toString().trim();

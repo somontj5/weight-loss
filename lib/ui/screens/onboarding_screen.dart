@@ -10,7 +10,7 @@ import 'package:weightloss/ui/widgets/chunky_button.dart';
 import 'package:weightloss/ui/widgets/fitty_avatar.dart';
 
 /// Регистрация короткими шагами (только первый запуск). Только измеримое:
-/// всё остальное Фитти узнаёт в разговоре. Править данные потом можно на
+/// всё остальное Fitty узнаёт в разговоре. Править данные потом можно на
 /// экране [ProfileEditScreen], сюда повторно не возвращаемся.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, this.onDone});
@@ -337,7 +337,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             const SizedBox(height: 20),
             const FittyAvatar(size: 120),
             const SizedBox(height: 24),
-            const Text('Привет! Я Фитти',
+            const Text('Привет! Я Fitty',
                 style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w900,

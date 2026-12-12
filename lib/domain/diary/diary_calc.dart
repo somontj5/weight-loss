@@ -5,7 +5,7 @@ import 'package:weightloss/domain/repositories/repositories.dart';
 import 'package:weightloss/domain/settings/settings_repository.dart';
 
 /// Короткий блок [ДНЕВНИК-КОД] для системного промта и строка-подвал под
-/// ответом Фитти. Модель эти числа не считает, а только пересказывает.
+/// ответом Fitty. Модель эти числа не считает, а только пересказывает.
 class DiaryCalc {
   DiaryCalc({
     required this.diary,

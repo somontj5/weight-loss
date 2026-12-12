@@ -173,7 +173,7 @@ class _ImageGrid extends StatelessWidget {
   }
 }
 
-/// Три прыгающие точки, пока Фитти «печатает».
+/// Три прыгающие точки, пока Fitty «печатает».
 class TypingBubble extends StatefulWidget {
   const TypingBubble({super.key});
 

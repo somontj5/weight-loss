@@ -82,7 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       exported = await app.deps.exporter.exportToFile();
       await Share.shareXFiles([
         XFile(exported.path, mimeType: 'application/json'),
-      ], subject: 'FITTY: мои данные');
+      ], subject: 'Fitty: мои данные');
     } catch (_) {
       _toast('Не удалось выгрузить данные');
     } finally {
@@ -103,7 +103,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: TextStyle(fontWeight: FontWeight.w900),
         ),
         content: const Text(
-          'Профиль, переписка, память Фитти и история будут стёрты с телефона без возможности восстановления. Сначала можно выгрузить копию.',
+          'Профиль, переписка, память Fitty и история будут стёрты с телефона без возможности восстановления. Сначала можно выгрузить копию.',
         ),
         actions: [
           TextButton(
@@ -210,7 +210,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Фитти напомнит про завтрак, обед, ужин и подведёт итог дня. Без интернета и без сервера, всё на телефоне.',
+                'Fitty напомнит про завтрак, обед, ужин и подведёт итог дня. Без интернета и без сервера, всё на телефоне.',
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.35,
@@ -231,7 +231,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Padding(
                   padding: EdgeInsets.only(bottom: 8),
                   child: Text(
-                    'Телефон не разрешает уведомления. Включите их для FITTY в настройках телефона.',
+                    'Телефон не разрешает уведомления. Включите их для Fitty в настройках телефона.',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
@@ -258,7 +258,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Не больше ${_np.maxPerDay} в день, ночью не беспокоим. Время подстраивается под ваш режим дня; можно сказать Фитти в чате: «напоминай про обед в 13:30».',
+                  'Не больше ${_np.maxPerDay} в день, ночью не беспокоим. Время подстраивается под ваш режим дня; можно сказать Fitty в чате: «напоминай про обед в 13:30».',
                   style: const TextStyle(
                     fontSize: 13,
                     height: 1.35,
@@ -307,13 +307,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _Card(
             children: [
               const Text(
-                'Фитти и ИИ',
+                'Fitty и ИИ',
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: 6),
               Text(
                 demo
-                    ? 'Демо-режим: ключ Gemini не добавлен, Фитти отвечает заготовками. Добавь ключ ниже (бесплатно в aistudio.google.com).'
+                    ? 'Демо-режим: ключ Gemini не добавлен, Fitty отвечает заготовками. Добавь ключ ниже (бесплатно в aistudio.google.com).'
                     : 'Ключей: ${keyList.length}. Чем больше ключей, тем больше суммарный лимит. Осталось ответов на сегодня:',
                 style: const TextStyle(
                   fontSize: 14,

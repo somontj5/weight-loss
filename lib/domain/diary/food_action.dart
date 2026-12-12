@@ -31,7 +31,7 @@ class FoodLogRequest {
   final bool? offPlan;
   final String? note;
 
-  /// Пункт рациона, который Фитти связал с этой едой.
+  /// Пункт рациона, который Fitty связал с этой едой.
   final int? planItemId;
 
   /// Что пришлось выбросить как мусор (для отладки и тестов).

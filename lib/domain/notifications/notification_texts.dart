@@ -4,14 +4,14 @@ import 'package:weightloss/domain/notifications/notification_models.dart';
 /// По 6 вариантов на каждый тон и слот.
 class NotificationTexts {
   static const titles = {
-    NotifSlot.breakfast: 'Фитти: завтрак',
-    NotifSlot.lunch: 'Фитти: обед',
-    NotifSlot.dinner: 'Фитти: ужин',
-    NotifSlot.summary: 'Фитти: итог дня',
-    NotifSlot.workout: 'Фитти: тренировка',
-    NotifSlot.weigh: 'Фитти: пора взвеситься',
-    NotifSlot.planReady: 'Фитти: план на завтра готов',
-    NotifSlot.custom: 'Фитти',
+    NotifSlot.breakfast: 'Пора завтракать',
+    NotifSlot.lunch: 'Время обеда',
+    NotifSlot.dinner: 'Время ужина',
+    NotifSlot.summary: 'Итог дня готов',
+    NotifSlot.workout: 'Время тренировки',
+    NotifSlot.weigh: 'Пора взвеситься',
+    NotifSlot.planReady: 'Рацион на завтра готов',
+    NotifSlot.custom: 'Напоминание',
   };
 
   static const Map<String, Map<String, List<String>>> bodies = {
@@ -66,7 +66,7 @@ class NotificationTexts {
         'План питания на завтра готов. Всё простое и вкусное, посмотришь?',
         'Завтра есть что поесть! Рацион уже ждёт во вкладке «Рацион».',
       ],
-      NotifSlot.custom: ['Напоминание от Фитти.'],
+      NotifSlot.custom: ['Напоминание от Fitty.'],
     },
     NotifTone.playful: {
       NotifSlot.breakfast: [
@@ -109,7 +109,7 @@ class NotificationTexts {
         'Мышцы шепчут: «Позанимайся с нами». Слышишь?',
         'Тренировка ждёт, а я уже в кроссовках.',
       ],
-      NotifSlot.custom: ['Фитти напоминает. Не забудь!'],
+      NotifSlot.custom: ['Fitty напоминает. Не забудь!'],
     },
     NotifTone.strict: {
       NotifSlot.breakfast: [
@@ -156,7 +156,7 @@ class NotificationTexts {
     },
   };
 
-  /// Первый вопрос Фитти в чате после нажатия на уведомление.
+  /// Первый вопрос Fitty в чате после нажатия на уведомление.
   /// Модель для этого не нужна.
   static const Map<String, List<String>> openers = {
     NotifSlot.breakfast: [

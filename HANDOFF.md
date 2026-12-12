@@ -14,8 +14,8 @@
 
 ## Этапы
 - [x] 1. Дизайн-система: палитра, тема, типографика, ограничение textScale, виджеты (FittyMark, FittyWordmark, FittyBanner)
-- [ ] 2. Слово "Fitty" везде (UI, промпты ИИ, уведомления, тесты, android label)
-- [ ] 3. Удаление эмодзи из UI и из ответов ИИ (промпт + фильтр)
+- [x] 2. Слово "Fitty" везде (UI, промпты ИИ, уведомления, тесты, android label)
+- [x] 3. Удаление эмодзи из UI и из ответов ИИ (промпт + фильтр)
 - [ ] 4. Уведомления: системные (новый канал, BigText, цвет, большая иконка) + плашки в приложении вместо SnackBar
 - [ ] 5. Иконка приложения (mipmap + adaptive) + значок уведомления + талисман
 - [ ] 6. Проход по экранам: чат, рацион, прогресс, настройки, онбординг, журнал тренировок
@@ -31,3 +31,6 @@
 - Этап 1 готов: app_theme.dart (AppColors, AppFonts, clampTextScale 1.0..1.6), fitty_avatar.dart (FittyMark, FittyAvatar, FittyWordmark, FittyShape), fitty_banner.dart (FittyBanner, Toast.show вместо SnackBar).
 - Шрифты: Manrope (текст), Fraunces (только слово Fitty). Nunito удалён.
 - Старые цвета (primarySoft и т.д.) оставлены под теми же именами, экраны ещё надо пройти (этап 6).
+
+- Этапы 2-3 готовы: везде "Fitty" (Фитти заменено регэкспом, в т.ч. тесты и манифест), util/plain_text.dart (PlainText.strip) чистит эмодзи в ответах ИИ (reply_parser), промпт запрещает эмодзи, эмодзи рациона заменены иконками, заголовки уведомлений переписаны (без "Fitty:" префикса, имя приложения и так видно системой).
+- Дальше: этап 5 (иконка скриптом tool/make_icon.py на PIL, из геометрии FittyShape), потом этап 4 (канал fitty_reminders_v2, BigText, цвет, large icon, small icon vector).

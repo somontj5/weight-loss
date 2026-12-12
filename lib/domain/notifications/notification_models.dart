@@ -115,7 +115,7 @@ class NotifPrefs {
   }
 }
 
-/// Ручная настройка пользователя (или Фитти по просьбе человека):
+/// Ручная настройка пользователя (или Fitty по просьбе человека):
 /// строка notification_schedule.
 class NotifOverride {
   const NotifOverride({

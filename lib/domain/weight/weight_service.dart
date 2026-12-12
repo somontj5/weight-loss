@@ -54,7 +54,7 @@ class WeightOutcome {
   final double? weightKg;
 }
 
-/// Вес: факты для Фитти, техническая проверка и запись взвешиваний.
+/// Вес: факты для Fitty, техническая проверка и запись взвешиваний.
 class WeightService {
   WeightService({
     required this.profiles,
@@ -68,14 +68,14 @@ class WeightService {
   final ProfileService profileService;
   final SettingsRepository settings;
 
-  /// Норма изменилась: Фитти должен поправить будущие дни рациона.
+  /// Норма изменилась: Fitty должен поправить будущие дни рациона.
   final Future<void> Function()? onNormChanged;
   final DateTime Function() _clock;
 
   static const minWeight = 30.0;
   static const maxWeight = 300.0;
 
-  /// Скачок больше этого за 7 дней — вернуть Фитти на уточнение.
+  /// Скачок больше этого за 7 дней — вернуть Fitty на уточнение.
   static const maxJumpPerWeekKg = 3.0;
   static const remindAfterDays = 7;
   static const askEveryDays = 5;
@@ -224,7 +224,7 @@ class WeightService {
 
   bool _shown = false;
 
-  /// Вызывается после ответа Фитти: если просьба о весе была в контексте,
+  /// Вызывается после ответа Fitty: если просьба о весе была в контексте,
   /// считаем, что он попросил, и не просим снова 5 дней.
   Future<void> commitAsked() async {
     if (!_shown) return;
@@ -232,7 +232,7 @@ class WeightService {
     await markAsked();
   }
 
-  /// Фитти попросил вес в этом ответе: отмечаем, чтобы не просить чаще.
+  /// Fitty попросил вес в этом ответе: отмечаем, чтобы не просить чаще.
   Future<void> markAsked() =>
       settings.set(SettingKeys.weightLastAsked, _clock().toIso8601String());
 

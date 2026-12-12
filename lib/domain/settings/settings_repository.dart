@@ -9,7 +9,7 @@ class SettingKeys {
   /// sedentary | light | moderate | high
   static const activityLevel = 'activity.level';
 
-  /// Сколько уточняющих вопросов Фитти задал подряд (считает код).
+  /// Сколько уточняющих вопросов Fitty задал подряд (считает код).
   static const clarifyStreak = 'food.clarify_streak';
 
   /// Рацион: '1' — план составлен без полной информации («черновик»).

@@ -35,15 +35,6 @@ class MealSlot {
     _ => slot,
   };
 
-  static String emoji(String slot) => switch (slot) {
-    breakfast => '🍳',
-    snack => '🍎',
-    lunch => '🍲',
-    afternoonSnack => '🥛',
-    dinner => '🥗',
-    _ => '🍽️',
-  };
-
   static String defaultTime(String slot) => switch (slot) {
     breakfast => '08:00',
     snack => '10:30',
@@ -187,7 +178,7 @@ class RationValidation {
   bool get ok => problems.isEmpty && diffs.isEmpty;
 }
 
-/// Техническая проверка ответа Фитти: JSON, даты, приёмы, суммы.
+/// Техническая проверка ответа Fitty: JSON, даты, приёмы, суммы.
 /// Содержание блюд код не оценивает.
 class RationValidator {
   static const minKcal = 20;

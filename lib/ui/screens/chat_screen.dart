@@ -142,7 +142,7 @@ class _Header extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Фитти',
+                  'Fitty',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w900,

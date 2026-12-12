@@ -286,7 +286,7 @@ class _ComposerState extends State<Composer> with TickerProviderStateMixin {
                 color: AppColors.text,
               ),
               decoration: const InputDecoration(
-                hintText: 'Напиши Фитти...',
+                hintText: 'Напиши Fitty...',
                 hintStyle: TextStyle(
                   color: AppColors.textSoft,
                   fontWeight: FontWeight.w700,

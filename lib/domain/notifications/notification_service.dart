@@ -160,7 +160,7 @@ class NotificationService {
       day: at,
       seed: NotifSlot.code(slot),
     );
-    return PlannedText(NotificationTexts.titles[slot] ?? 'Фитти', list[idx]);
+    return PlannedText(NotificationTexts.titles[slot] ?? 'Fitty', list[idx]);
   }
 
   /// План для текущего состояния (без отправки в систему; для тестов).
@@ -182,7 +182,7 @@ class NotificationService {
     } catch (_) {}
   }
 
-  /// Первый вопрос Фитти после нажатия на уведомление: без обращения к модели.
+  /// Первый вопрос Fitty после нажатия на уведомление: без обращения к модели.
   String opener(String slot, {DateTime? at}) {
     final list =
         NotificationTexts.openers[slot] ??

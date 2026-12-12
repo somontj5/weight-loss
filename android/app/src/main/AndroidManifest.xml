@@ -9,7 +9,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
-        android:label="Fitty Coach"
+        android:label="Fitty"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:name="${applicationName}"

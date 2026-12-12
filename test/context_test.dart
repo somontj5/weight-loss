@@ -105,7 +105,7 @@ void main() {
     expect(c.contextText, isNot(contains('Вегетарианка')));
   });
 
-  test('пустая память: Фитти прямо сказано, что узнавать в разговоре',
+  test('пустая память: Fitty прямо сказано, что узнавать в разговоре',
       () async {
     final c = await make().assemble();
     expect(c.contextText, contains('[ПАМЯТЬ] Пока ничего не известно'));

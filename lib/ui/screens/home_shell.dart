@@ -6,7 +6,7 @@ import 'package:weightloss/ui/screens/chat_screen.dart';
 import 'package:weightloss/ui/screens/ration_screen.dart';
 import 'package:weightloss/ui/screens/workout_log_screen.dart';
 
-/// Нижняя навигация. Сейчас два раздела: чат с Фитти и тренировки.
+/// Нижняя навигация. Сейчас два раздела: чат с Fitty и тренировки.
 /// «Диетолог» и «Зрение» добавятся сюда же отдельными вкладками.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});

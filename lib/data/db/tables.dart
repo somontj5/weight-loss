@@ -127,10 +127,10 @@ class DiaryEntries extends Table {
   IntColumn get messageId => integer().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
-  /// (v2) Еда вне плана: человек сам или Фитти пометили приём как «срыв».
+  /// (v2) Еда вне плана: человек сам или Fitty пометили приём как «срыв».
   BoolColumn get offPlan => boolean().withDefault(const Constant(false))();
 
-  /// (v3) Связь с пунктом рациона (meal_plan_items.id), если Фитти её указал.
+  /// (v3) Связь с пунктом рациона (meal_plan_items.id), если Fitty её указал.
   IntColumn get planItemId => integer().nullable()();
 
   /// (v2) Короткая заметка к записи.

@@ -37,6 +37,6 @@ class DiaryEntry {
   final bool offPlan;
   final String? note;
 
-  /// Пункт рациона (meal_plan_items.id), с которым Фитти связал запись.
+  /// Пункт рациона (meal_plan_items.id), с которым Fitty связал запись.
   final int? planItemId;
 }

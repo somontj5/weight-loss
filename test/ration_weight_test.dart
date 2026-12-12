@@ -447,7 +447,7 @@ void main() {
         final after = (await e.profiles.getDietPlan())!;
         expect(after.kcal, lessThan(before.kcal));
         expect(o.normChanged, isTrue);
-        expect(normChanges, 1, reason: 'Фитти должен поправить будущие дни');
+        expect(normChanges, 1, reason: 'Fitty должен поправить будущие дни');
       },
     );
 

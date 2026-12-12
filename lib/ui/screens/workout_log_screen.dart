@@ -7,7 +7,7 @@ import 'package:weightloss/ui/providers/app_state.dart';
 import 'package:weightloss/ui/theme/app_theme.dart';
 
 /// Журнал тренировок. Человек занимается по видео на YouTube и рассказывает
-/// Фитти; тренировки записываются сами. Здесь их можно посмотреть,
+/// Fitty; тренировки записываются сами. Здесь их можно посмотреть,
 /// добавить вручную или удалить.
 class WorkoutLogScreen extends StatefulWidget {
   const WorkoutLogScreen({super.key});
@@ -153,7 +153,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Занимайся по любому видео на YouTube, а потом расскажи Фитти в чате: сколько минут и что делал(а). Он сам всё запишет.',
+                  'Занимайся по любому видео на YouTube, а потом расскажи Fitty в чате: сколько минут и что делал(а). Он сам всё запишет.',
                   style: TextStyle(
                       fontSize: 14,
                       height: 1.35,
@@ -164,7 +164,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 TextButton.icon(
                   onPressed: () => homeTab.value = 0,
                   icon: const Icon(Icons.chat_bubble_rounded),
-                  label: const Text('Рассказать Фитти'),
+                  label: const Text('Рассказать Fitty'),
                 ),
               ],
             ),

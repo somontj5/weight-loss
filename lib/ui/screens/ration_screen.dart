@@ -9,7 +9,7 @@ import 'package:weightloss/ui/providers/chat_provider.dart';
 import 'package:weightloss/ui/screens/progress_screen.dart';
 import 'package:weightloss/ui/theme/app_theme.dart';
 
-/// Экран «Рацион»: план питания на 3 дня. Сам план составляет Фитти,
+/// Экран «Рацион»: план питания на 3 дня. Сам план составляет Fitty,
 /// экран только показывает то, что лежит в базе.
 class RationScreen extends StatefulWidget {
   const RationScreen({super.key});
@@ -203,7 +203,7 @@ class _RationScreenState extends State<RationScreen> {
         ),
         SizedBox(width: 12),
         Text(
-          'Фитти составляет план…',
+          'Fitty составляет план…',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ],
@@ -220,7 +220,19 @@ class _RationScreenState extends State<RationScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🥗', style: TextStyle(fontSize: 64)),
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(28),
+              ),
+              child: const Icon(
+                Icons.restaurant_menu_rounded,
+                size: 44,
+                color: AppColors.primary,
+              ),
+            ),
             const SizedBox(height: 12),
             const Text(
               'Плана на этот день пока нет',
@@ -229,7 +241,7 @@ class _RationScreenState extends State<RationScreen> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Фитти составит рацион под твою норму и вкусы. '
+              'Fitty составит рацион под твою норму и вкусы. '
               'Можно попросить прямо сейчас.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSoft),
@@ -245,7 +257,7 @@ class _RationScreenState extends State<RationScreen> {
                 ),
               ),
               child: const Text(
-                'Попросить Фитти',
+                'Попросить Fitty',
                 style: TextStyle(fontWeight: FontWeight.w900),
               ),
             ),
@@ -416,9 +428,18 @@ class _MealCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                MealSlot.emoji(it.meal),
-                style: const TextStyle(fontSize: 26),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  _mealIcon(it.meal),
+                  color: AppColors.primary,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -499,3 +520,12 @@ class _MealCard extends StatelessWidget {
     );
   }
 }
+
+IconData _mealIcon(String slot) => switch (slot) {
+  MealSlot.breakfast => Icons.free_breakfast_rounded,
+  MealSlot.snack => Icons.eco_rounded,
+  MealSlot.lunch => Icons.lunch_dining_rounded,
+  MealSlot.afternoonSnack => Icons.local_cafe_rounded,
+  MealSlot.dinner => Icons.dinner_dining_rounded,
+  _ => Icons.restaurant_rounded,
+};

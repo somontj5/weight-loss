@@ -81,7 +81,7 @@ void main() {
     expect(r.memoryChanged, isTrue);
     expect(tr.calls, 1);
     expect((await env.memory.active()).single.fact, 'Нет лактозы');
-    expect(tr.systems.single, contains('Ты — Фитти'));
+    expect(tr.systems.single, contains('Ты — Fitty'));
     expect(tr.systems.single, contains('[ПРОФИЛЬ]'));
     expect(tr.systems.single, contains('Аня'));
   });

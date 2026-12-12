@@ -275,7 +275,7 @@ class ChatService {
     if (t.isEmpty && m.audioPath != null) t = '(голосовое)';
     if (m.images.isNotEmpty) t = '$t (фото: ${m.images.length})'.trim();
     t = ContextConfig.clipToTokens(t, 120);
-    return '${m.isUser ? 'Человек' : 'Фитти'}: $t';
+    return '${m.isUser ? 'Человек' : 'Fitty'}: $t';
   }
 
   String _formatBatch(List<StoredMessage> batch) => batch.map(_line).join('\n');

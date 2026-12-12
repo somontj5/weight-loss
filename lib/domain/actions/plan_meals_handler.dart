@@ -2,7 +2,7 @@ import 'package:weightloss/domain/actions/action_dispatcher.dart';
 import 'package:weightloss/domain/ration/ration_models.dart';
 import 'package:weightloss/domain/ration/ration_service.dart';
 
-/// plan_meals: Фитти просит составить или обновить рацион. Сам запрос с
+/// plan_meals: Fitty просит составить или обновить рацион. Сам запрос с
 /// блюдами (отдельный, строгий JSON) делает RationService.
 /// {"type":"plan_meals","op":"create|update","days":["2026-03-10"],
 ///  "reason":"...","note":"...","set_status":[{"id":12,"status":"skipped"}]}

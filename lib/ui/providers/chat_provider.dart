@@ -63,7 +63,7 @@ class ChatProvider extends ChangeNotifier {
     time: m.createdAt,
   );
 
-  /// Приветствие Фитти после регистрации.
+  /// Приветствие Fitty после регистрации.
   Future<void> postFitty(String text, {bool notice = false}) async {
     final id = await _repo.addMessage(
       role: 'fitty',
@@ -74,7 +74,7 @@ class ChatProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Фитти сам задаёт первый вопрос после нажатия на уведомление.
+  /// Fitty сам задаёт первый вопрос после нажатия на уведомление.
   /// Запрос к модели не тратится. Повторное нажатие не плодит дубли.
   Future<void> postOpener(String text) async {
     if (_messages.isNotEmpty) {

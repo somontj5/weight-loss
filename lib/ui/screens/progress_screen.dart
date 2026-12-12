@@ -46,7 +46,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
     final last = _pts.isEmpty ? null : _pts.last.weightKg;
     String left = '—';
     if (f?.leftKg != null) {
-      left = f!.leftKg! <= 0 ? 'цель достигнута 🎉' : _kg(f.leftKg!);
+      left = f!.leftKg! <= 0 ? 'цель достигнута' : _kg(f.leftKg!);
     }
     String days = '—';
     if (goal != null) {
@@ -74,7 +74,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             child: _pts.length < 2
                 ? const Center(
                     child: Text(
-                      'График появится после двух взвешиваний.\nСкажи Фитти свой вес в чате.',
+                      'График появится после двух взвешиваний.\nСкажи Fitty свой вес в чате.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppColors.textSoft),
                     ),
@@ -103,7 +103,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
               child: const Text(
                 'Темп немного отстаёт от срока. Это нормально. '
-                'Можно спросить Фитти, не стоит ли пересмотреть срок: '
+                'Можно спросить Fitty, не стоит ли пересмотреть срок: '
                 'решаешь ты.',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),

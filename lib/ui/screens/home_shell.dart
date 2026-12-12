@@ -45,7 +45,7 @@ class _HomeShellState extends State<HomeShell> {
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.card,
           border: Border(top: BorderSide(color: AppColors.border, width: 1.5)),
         ),
         child: SafeArea(
@@ -123,6 +123,12 @@ class _NavItem extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                textScaler: MediaQuery.textScalerOf(context).clamp(
+                  maxScaleFactor: 1.15,
+                ),
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,

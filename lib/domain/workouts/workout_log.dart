@@ -22,13 +22,12 @@ class WorkoutEntry {
   final int kcal;
 }
 
-/// Журнал тренировок. Приложение само тренировки не ведёт: человек делает
-/// их по видео (в основном китайские танцы-жиросжигатели), а Fitty
-/// спрашивает, сколько минут и что за тренировка, и записывает сюда.
+/// Журнал тренировок. Сюда попадают тренировки из плеера приложения, а
+/// также те, о которых человек рассказал Fitty (сам занимался по видео).
 /// Данные лежат в таблице workout_results (миграция БД не нужна).
 class WorkoutLog {
   WorkoutLog(this._db, this._profiles, {DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+    : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final ProfileRepository _profiles;
@@ -41,17 +40,16 @@ class WorkoutLog {
 
   /// MET по интенсивности. Танцы-жиросжигатели обычно средние.
   static double metFor(String? intensity) => switch (intensity) {
-        'light' => 3.5,
-        'high' => 7.0,
-        _ => 5.0,
-      };
+    'light' => 3.5,
+    'high' => 7.0,
+    _ => 5.0,
+  };
 
   static int estimateKcal({
     required int minutes,
     required double weightKg,
     double met = 5.0,
-  }) =>
-      (met * weightKg * (minutes / 60)).round();
+  }) => (met * weightKg * (minutes / 60)).round();
 
   Future<int> add({
     required String title,
@@ -66,14 +64,17 @@ class WorkoutLog {
     if (at.isAfter(now)) at = now;
     if (now.difference(at).inDays > 60) at = now;
     final p = await _profiles.getProfile();
-    final k = kcal ??
+    final k =
+        kcal ??
         estimateKcal(
           minutes: min,
           weightKg: p?.weightKg ?? 70,
           met: metFor(intensity),
         );
     final t = title.trim().isEmpty ? defaultTitle : title.trim();
-    final id = await _db.into(_db.workoutResults).insert(
+    final id = await _db
+        .into(_db.workoutResults)
+        .insert(
           WorkoutResultsCompanion.insert(
             startedAt: at,
             finishedAt: Value(at.add(Duration(minutes: min))),
@@ -87,17 +88,59 @@ class WorkoutLog {
     return id;
   }
 
+  /// Запись тренировки из плеера: с числом сделанных и пропущенных
+  /// упражнений, паузами и честной длительностью (без пауз).
+  Future<int> addSession({
+    required String title,
+    required DateTime startedAt,
+    required int activeSec,
+    required int kcal,
+    required int done,
+    required int skipped,
+    required int pauses,
+    required int pausedSec,
+    required bool finishedEarly,
+  }) async {
+    final t = title.trim().isEmpty ? defaultTitle : title.trim();
+    final id = await _db
+        .into(_db.workoutResults)
+        .insert(
+          WorkoutResultsCompanion.insert(
+            startedAt: startedAt,
+            finishedAt: Value(
+              startedAt.add(Duration(seconds: activeSec + pausedSec)),
+            ),
+            status: finishedEarly ? 'aborted' : 'completed',
+            doneExercises: Value(done),
+            skippedExercises: Value(skipped),
+            pauses: Value(pauses),
+            pausedSeconds: Value(pausedSec),
+            durationSec: Value(activeSec),
+            kcal: Value(kcal),
+            note: Value(t),
+          ),
+        );
+    revision.value++;
+    return id;
+  }
+
   Future<void> remove(int id) async {
     await (_db.delete(_db.workoutResults)..where((r) => r.id.equals(id))).go();
     revision.value++;
   }
 
   Future<List<WorkoutEntry>> recent({int limit = 60}) async {
-    final rows = await (_db.select(_db.workoutResults)
-          ..where((r) => r.status.equals('completed'))
-          ..orderBy([(r) => OrderingTerm.desc(r.startedAt)])
-          ..limit(limit))
-        .get();
+    final rows =
+        await (_db.select(_db.workoutResults)
+              ..where(
+                (r) =>
+                    r.status.equals('completed') |
+                    (r.status.equals('aborted') &
+                        r.durationSec.isBiggerThanValue(0)),
+              )
+              ..orderBy([(r) => OrderingTerm.desc(r.startedAt)])
+              ..limit(limit))
+            .get();
     return [
       for (final r in rows)
         WorkoutEntry(

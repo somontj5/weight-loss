@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:weightloss/domain/workouts/exercise_catalog.dart';
 import 'package:weightloss/domain/workouts/workout_log.dart';
+import 'package:weightloss/domain/workouts/workout_plan.dart';
+import 'package:weightloss/ui/screens/exercise_sheet.dart';
+import 'package:weightloss/ui/screens/workout_player_screen.dart';
+import 'package:weightloss/ui/widgets/exercise_video.dart';
 import 'package:weightloss/ui/nav.dart';
 import 'package:weightloss/ui/providers/app_state.dart';
 import 'package:weightloss/ui/theme/app_theme.dart';
 
-/// Журнал тренировок. Человек занимается по видео на YouTube и рассказывает
-/// Fitty; тренировки записываются сами. Здесь их можно посмотреть,
-/// добавить вручную или удалить.
+/// Вкладка «Тренировки»: план на сегодня, каталог упражнений с видео и
+/// журнал. План составляет Fitty в чате или человек сам из каталога.
 class WorkoutLogScreen extends StatefulWidget {
   const WorkoutLogScreen({super.key});
 
@@ -19,14 +23,20 @@ class WorkoutLogScreen extends StatefulWidget {
 class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   List<WorkoutEntry> _list = const [];
   WorkoutLog? _log;
+  WorkoutPlanService? _plans;
+  WorkoutPlan? _plan;
+  Set<String> _blocked = const {};
 
   @override
   void initState() {
     super.initState();
     homeTab.addListener(_onTab);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _log = context.read<AppState>().deps.workoutLog;
+      final deps = context.read<AppState>().deps;
+      _log = deps.workoutLog;
+      _plans = deps.workoutPlan;
       _log!.revision.addListener(_load);
+      _plans!.revision.addListener(_load);
       _load();
     });
   }
@@ -39,6 +49,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   void dispose() {
     homeTab.removeListener(_onTab);
     _log?.revision.removeListener(_load);
+    _plans?.revision.removeListener(_load);
     super.dispose();
   }
 
@@ -46,7 +57,68 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     final l = _log;
     if (l == null) return;
     final list = await l.recent(limit: 100);
-    if (mounted) setState(() => _list = list);
+    final plan = await _plans?.current();
+    final blocked = await _plans?.blockedGroups() ?? const <String>{};
+    if (mounted) {
+      setState(() {
+        _list = list;
+        _plan = plan;
+        _blocked = blocked;
+      });
+    }
+  }
+
+  Future<void> _openExercise(Exercise e) async {
+    final svc = _plans;
+    if (svc == null) return;
+    final inPlan = _plan?.items.any((i) => i.id == e.id) ?? false;
+    final bad = ExerciseSafety.conflicts(e, _blocked);
+    final add = await showExerciseSheet(
+      context,
+      e,
+      inPlan: inPlan && !(_plan?.done ?? false),
+      blockedNote: bad.isEmpty
+          ? null
+          : 'Сейчас не подходит: ты писал(а) про ${bad.join(', ')}.',
+    );
+    if (add == true) {
+      final err = await svc.addExercise(e.id);
+      if (err != null && mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(err)));
+      }
+    }
+  }
+
+  Future<void> _autoPlan({bool light = false}) async {
+    final svc = _plans;
+    if (svc == null) return;
+    final p = await svc.auto(light: light);
+    if (!mounted) return;
+    if (p == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Подходящих упражнений при твоём самочувствии нет'),
+        ),
+      );
+      return;
+    }
+    await svc.save(p);
+  }
+
+  Future<void> _start() async {
+    final plan = _plan;
+    final log = _log;
+    final svc = _plans;
+    if (plan == null || log == null || svc == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            WorkoutPlayerScreen(plan: plan, log: log, planService: svc),
+      ),
+    );
+    _load();
   }
 
   static DateTime _day(DateTime t) => DateTime(t.year, t.month, t.day);
@@ -104,6 +176,235 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     }
     title.dispose();
     min.dispose();
+  }
+
+  Widget _planCard() {
+    final plan = _plan;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Тренировка на сегодня',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          if (plan == null) ...[
+            const Text(
+              'Плана пока нет. Попроси Fitty составить тренировку под твоё время и самочувствие, собери сам из упражнений ниже или нажми «Собрать».',
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.35,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSoft,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(0, 48),
+                  ),
+                  onPressed: () => _autoPlan(),
+                  child: const Text(
+                    'Собрать',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => homeTab.value = 0,
+                  child: const Text(
+                    'Попросить Fitty',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+          ] else ...[
+            Text(
+              plan.title,
+              style: const TextStyle(
+                fontSize: 20,
+                height: 1.25,
+                fontWeight: FontWeight.w800,
+                color: AppColors.primaryDark,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${plan.items.length} упр. · ~${plan.minutes} мин · ~${plan.kcal} ккал'
+              '${plan.done ? ' · сделана' : ''}',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSoft,
+              ),
+            ),
+            const SizedBox(height: 10),
+            for (var i = 0; i < plan.items.length; i++) _planRow(plan, i),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(0, 48),
+                  ),
+                  onPressed: _start,
+                  child: Text(
+                    plan.done ? 'Повторить' : 'Начать',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => _plans?.clear(),
+                  child: const Text(
+                    'Убрать план',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _planRow(WorkoutPlan plan, int i) {
+    final item = plan.items[i];
+    final e = item.exercise!;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _openExercise(e),
+        child: Row(
+          children: [
+            ExerciseThumb(exercise: e, width: 64),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    e.title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.25,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    _secLabel(item.seconds),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Убрать из плана',
+              onPressed: () => _plans?.removeAt(i),
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _secLabel(int s) {
+    final m = s ~/ 60;
+    final r = s % 60;
+    if (m == 0) return '$r сек';
+    return r == 0 ? '$m мин' : '$m мин $r сек';
+  }
+
+  Widget _exerciseTile(Exercise e) {
+    final bad = ExerciseSafety.conflicts(e, _blocked);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _openExercise(e),
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border, width: 1.5),
+            ),
+            child: Row(
+              children: [
+                ExerciseThumb(exercise: e, width: 84),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        e.title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.25,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${e.role.label} · ${e.minutesLabel} · ${e.kcalLabel}',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          height: 1.3,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textSoft,
+                        ),
+                      ),
+                      if (bad.isNotEmpty)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 2),
+                          child: Text(
+                            'сейчас не подходит',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.danger,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -166,7 +467,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Занимайся по любому видео на YouTube, а потом расскажи Fitty в чате: сколько минут и что делал(а). Он сам всё запишет.',
+                  'Тренировки из приложения пишутся сами. Если занимался(ась) где-то ещё, расскажи Fitty: сколько минут и что делал(а).',
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.35,
@@ -184,6 +485,14 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
             ),
           ),
           const SizedBox(height: 12),
+          _planCard(),
+          const SizedBox(height: 18),
+          const _SectionTitle('Упражнения'),
+          const SizedBox(height: 8),
+          for (final e in ExerciseCatalog.all) _exerciseTile(e),
+          const SizedBox(height: 14),
+          const _SectionTitle('Журнал'),
+          const SizedBox(height: 8),
           if (_list.isEmpty)
             const Padding(
               padding: EdgeInsets.all(24),
@@ -276,4 +585,15 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       ),
     );
   }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+  );
 }

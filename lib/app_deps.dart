@@ -16,9 +16,12 @@ import 'package:weightloss/domain/context/part2_stubs.dart';
 import 'package:weightloss/data/repositories/notification_schedule_repository_impl.dart';
 import 'package:weightloss/domain/actions/notification_handlers.dart';
 import 'package:weightloss/domain/notifications/notification_gateway.dart';
-import 'package:weightloss/domain/notifications/notification_models.dart' show PlanInput;
+import 'package:weightloss/domain/notifications/notification_models.dart'
+    show PlanInput;
 import 'package:weightloss/domain/notifications/notification_service.dart';
+import 'package:weightloss/domain/workouts/exercise_catalog.dart';
 import 'package:weightloss/domain/workouts/workout_log.dart';
+import 'package:weightloss/domain/workouts/workout_plan.dart';
 import 'package:weightloss/domain/streak/streak_service.dart';
 import 'package:weightloss/domain/time/time_block.dart';
 import 'package:weightloss/services/ai/key_store.dart';
@@ -79,6 +82,23 @@ class AppDeps {
       diary: diary,
     );
     workoutLog = WorkoutLog(db, profiles);
+    workoutPlan = WorkoutPlanService(
+      settings: settings,
+      healthText: () async {
+        final facts = await memoryRepo.active();
+        return facts
+            .where(
+              (f) =>
+                  f.category == 'health' ||
+                  f.key.startsWith('health.') ||
+                  f.key.startsWith('feeling.'),
+            )
+            .map((f) => f.fact)
+            .join('; ');
+      },
+      trainingMinutes: () async =>
+          (await profiles.getProfile())?.trainingMinutes ?? 20,
+    );
     streak = StreakService(
       diary,
       startedAt: () async => (await profiles.getGoal())?.startDate,
@@ -113,8 +133,12 @@ class AppDeps {
       onNormChanged: () async {
         final t = RationService.dayOf(DateTime.now());
         await ration.generate(
-          days: [for (var i = 0; i < RationService.horizonDays; i++) t.add(Duration(days: i))],
-          reason: 'норма калорий изменилась после нового взвешивания: поправь будущие дни',
+          days: [
+            for (var i = 0; i < RationService.horizonDays; i++)
+              t.add(Duration(days: i)),
+          ],
+          reason:
+              'норма калорий изменилась после нового взвешивания: поправь будущие дни',
         );
       },
     );
@@ -153,6 +177,7 @@ class AppDeps {
         SetActivityHandler(profileService),
         ScheduleNotificationHandler(notifications, schedule),
         LogWorkoutHandler(workoutLog),
+        PlanWorkoutHandler(workoutPlan),
       ],
     );
 
@@ -174,6 +199,8 @@ class AppDeps {
       calc: diaryCalc,
       onScheduleDirty: notifications.reschedule,
       coachBlock: workoutLog.block,
+      workoutBlock: () async =>
+          '${ExerciseCatalog.aiBlock()}\n\n${await workoutPlan.block()}',
       timeBlock: timeBlock.build,
       streakBlock: streak.block,
       afterReply: () async {
@@ -230,6 +257,7 @@ class AppDeps {
   late final NotificationService notifications;
   late final KeyStore keys;
   late final WorkoutLog workoutLog;
+  late final WorkoutPlanService workoutPlan;
   late final StreakService streak;
   late final TimeBlock timeBlock;
   late final MealPlanRepository mealPlanRepo;

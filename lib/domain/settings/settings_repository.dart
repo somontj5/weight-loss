@@ -6,6 +6,9 @@ abstract class SettingsRepository {
 }
 
 class SettingKeys {
+  /// План тренировки на день (JSON, см. WorkoutPlan).
+  static const workoutPlan = 'workout.plan';
+
   /// sedentary | light | moderate | high
   static const activityLevel = 'activity.level';
 

@@ -53,6 +53,7 @@ class ChatService {
     this.calc,
     this.onScheduleDirty,
     this.coachBlock,
+    this.workoutBlock,
     this.timeBlock,
     this.streakBlock,
     this.afterReply,
@@ -75,6 +76,9 @@ class ChatService {
 
   /// Блок [ДАННЫЕ ДЛЯ ТРЕНЕРА]: только факты, решает модель.
   final Future<String> Function()? coachBlock;
+
+  /// Блоки [КАТАЛОГ УПРАЖНЕНИЙ] и [ПЛАН ТРЕНИРОВКИ].
+  final Future<String> Function()? workoutBlock;
 
   /// Блок [ВРЕМЯ]: когда что ел человек, сколько прошло, что просрочено.
   final Future<String> Function()? timeBlock;
@@ -110,7 +114,8 @@ class ChatService {
         audioDuration: audio,
       );
       return ChatReply(
-        text: '$t\n\n(Демо-режим: добавь ключ Gemini в настройках, значок шестерёнки вверху чата.)',
+        text:
+            '$t\n\n(Демо-режим: добавь ключ Gemini в настройках, значок шестерёнки вверху чата.)',
         notice: true,
       );
     }
@@ -137,6 +142,13 @@ class ChatService {
           system
             ..writeln()
             ..writeln(await coachBlock!());
+        } catch (_) {}
+      }
+      if (workoutBlock != null) {
+        try {
+          system
+            ..writeln()
+            ..writeln(await workoutBlock!());
         } catch (_) {}
       }
       if (timeBlock != null) {

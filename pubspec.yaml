@@ -80,6 +80,7 @@ flutter:
   assets:
     - assets/workouts/clips/
     - assets/workouts/posters/
+    - assets/music/
 
 
   fonts:

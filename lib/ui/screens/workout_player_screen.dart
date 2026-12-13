@@ -4,6 +4,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:weightloss/domain/workouts/workout_log.dart';
 import 'package:weightloss/domain/workouts/workout_plan.dart';
 import 'package:weightloss/domain/workouts/workout_runner.dart';
+import 'package:weightloss/services/workout_music.dart';
 import 'package:weightloss/ui/theme/app_theme.dart';
 import 'package:weightloss/ui/widgets/exercise_video.dart';
 
@@ -16,8 +17,11 @@ class WorkoutPlayerScreen extends StatefulWidget {
     required this.log,
     required this.planService,
     this.restSec = kRestSec,
+    this.music,
   });
 
+  /// Можно подменить в тестах.
+  final WorkoutMusic? music;
   final WorkoutPlan plan;
   final WorkoutLog log;
   final WorkoutPlanService planService;
@@ -29,6 +33,7 @@ class WorkoutPlayerScreen extends StatefulWidget {
 
 class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen> {
   late final WorkoutRunner _r;
+  late final WorkoutMusic _music;
   bool _saved = false;
   bool _saving = false;
   int _loggedKcal = 0;
@@ -39,14 +44,35 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen> {
     _r = WorkoutRunner(widget.plan, restSec: widget.restSec);
     _r.start();
     _r.addListener(_onChange);
+    _music = widget.music ?? WorkoutMusic();
+    _music.addListener(_onMusic);
+    _music.init().then((_) => _syncMusic());
     try {
       WakelockPlus.enable();
     } catch (_) {}
   }
 
+  void _onMusic() {
+    if (mounted) setState(() {});
+  }
+
+  /// Музыка играет, пока идёт тренировка и нет паузы; в отдых тише.
+  void _syncMusic() {
+    if (!mounted) return;
+    if (_r.finished) {
+      _music.stop();
+    } else {
+      _music.setActive(
+        !_r.paused,
+        rest: _r.phase == RunPhase.rest,
+      );
+    }
+  }
+
   void _onChange() {
     if (!mounted) return;
     setState(() {});
+    _syncMusic();
     if (_r.finished && !_saved && !_saving) _save();
   }
 
@@ -80,6 +106,8 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen> {
       WakelockPlus.disable();
     } catch (_) {}
     _r.removeListener(_onChange);
+    _music.removeListener(_onMusic);
+    if (widget.music == null) _music.dispose();
     _r.dispose();
     super.dispose();
   }
@@ -137,6 +165,19 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen> {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w800),
           ),
+          actions: [
+            if (!_r.finished)
+              IconButton(
+                icon: Icon(
+                  _music.enabled
+                      ? Icons.music_note_rounded
+                      : Icons.music_off_rounded,
+                ),
+                tooltip:
+                    _music.enabled ? 'Выключить музыку' : 'Включить музыку',
+                onPressed: _music.toggle,
+              ),
+          ],
           leading: IconButton(
             icon: const Icon(Icons.close_rounded),
             tooltip: 'Закрыть',
@@ -343,9 +384,9 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen> {
                   s.activeSec == 0
                       ? 'Ничего не успел сделать, в журнал не записываю.'
                       : '$m мин в движении, ~$_loggedKcal ккал. '
-                            'Сделано упражнений: ${s.completedCount} из ${s.logs.length}'
-                            '${s.skippedCount > 0 ? ', пропущено ${s.skippedCount}' : ''}'
-                            '${s.pausesCount > 0 ? ', пауз ${s.pausesCount}' : ''}.',
+                          'Сделано упражнений: ${s.completedCount} из ${s.logs.length}'
+                          '${s.skippedCount > 0 ? ', пропущено ${s.skippedCount}' : ''}'
+                          '${s.pausesCount > 0 ? ', пауз ${s.pausesCount}' : ''}.',
                   style: const TextStyle(fontSize: 16, height: 1.4),
                 ),
               ],

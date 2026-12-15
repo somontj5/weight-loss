@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:weightloss/domain/workouts/custom_exercises.dart';
 import 'package:weightloss/domain/workouts/exercise_catalog.dart';
+import 'package:weightloss/models/workout_session.dart';
+import 'package:weightloss/ui/screens/custom_exercise_screen.dart';
 import 'package:weightloss/domain/workouts/workout_log.dart';
 import 'package:weightloss/domain/workouts/workout_plan.dart';
 import 'package:weightloss/ui/screens/exercise_sheet.dart';
@@ -26,6 +29,10 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   WorkoutPlanService? _plans;
   WorkoutPlan? _plan;
   Set<String> _blocked = const {};
+  List<PlanRecord> _history = const [];
+  CustomExerciseService? _custom;
+  int _shown = 30;
+  final Set<int> _open = {};
 
   @override
   void initState() {
@@ -37,6 +44,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       _plans = deps.workoutPlan;
       _log!.revision.addListener(_load);
       _plans!.revision.addListener(_load);
+      _custom = deps.customExercises;
+      _custom!.revision.addListener(_load);
       _load();
     });
   }
@@ -50,20 +59,24 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     homeTab.removeListener(_onTab);
     _log?.revision.removeListener(_load);
     _plans?.revision.removeListener(_load);
+    _custom?.revision.removeListener(_load);
     super.dispose();
   }
 
   Future<void> _load() async {
     final l = _log;
     if (l == null) return;
-    final list = await l.recent(limit: 100);
+    // Журнал за всё время, без обрезки: на экране он листается порциями.
+    final list = await l.all();
     final plan = await _plans?.current();
     final blocked = await _plans?.blockedGroups() ?? const <String>{};
+    final history = await _plans?.history(limit: 200) ?? const <PlanRecord>[];
     if (mounted) {
       setState(() {
         _list = list;
         _plan = plan;
         _blocked = blocked;
+        _history = history;
       });
     }
   }
@@ -81,7 +94,11 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
           ? null
           : 'Сейчас не подходит: ты писал(а) про ${bad.join(', ')}.',
     );
-    if (add == true) {
+    if (add == 'edit') {
+      await _editCustom(e);
+    } else if (add == 'delete') {
+      await _deleteCustom(e);
+    } else if (add == 'add') {
       final err = await svc.addExercise(e.id);
       if (err != null && mounted) {
         ScaffoldMessenger.of(
@@ -89,6 +106,62 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         ).showSnackBar(SnackBar(content: Text(err)));
       }
     }
+  }
+
+  Future<void> _addCustom() async {
+    final c = _custom;
+    if (c == null) return;
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => CustomExerciseScreen(service: c)),
+    );
+    if (ok == true && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Упражнение добавлено')));
+    }
+  }
+
+  Future<void> _editCustom(Exercise e) async {
+    final c = _custom;
+    if (c == null) return;
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => CustomExerciseScreen(service: c, initial: e),
+      ),
+    );
+  }
+
+  Future<void> _deleteCustom(Exercise e) async {
+    final c = _custom;
+    if (c == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Удалить упражнение?'),
+        content: Text(
+          '«${e.title}» пропадёт из каталога вместе с видео. В журнале прошлые тренировки останутся.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(d, false),
+            child: const Text('Отмена'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(d, true),
+            child: const Text('Удалить'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    // Из сегодняшнего плана убираем, чтобы не осталось «пустых» строк.
+    final plan = _plan;
+    if (plan != null) {
+      for (var i = plan.items.length - 1; i >= 0; i--) {
+        if (plan.items[i].id == e.id) await _plans?.removeAt(i);
+      }
+    }
+    await c.remove(e.id);
   }
 
   Future<void> _autoPlan({bool light = false}) async {
@@ -407,6 +480,231 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     );
   }
 
+  static String _statusRu(String s) => switch (s) {
+    'completed' => 'сделано',
+    'skipped' => 'пропущено',
+    'stopped_early' => 'не доделано',
+    _ => 'не начато',
+  };
+
+  static Color _statusColor(String s) => switch (s) {
+    'completed' => AppColors.mint,
+    'skipped' => AppColors.danger,
+    'stopped_early' => AppColors.gold,
+    _ => AppColors.textSoft,
+  };
+
+  Widget _scenario(WorkoutSession s) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Сделано ${s.completedCount} из ${s.logs.length}'
+            '${s.skippedCount > 0 ? ', пропущено ${s.skippedCount}' : ''}'
+            '${s.pausesCount > 0 ? ', пауз ${s.pausesCount}' : ''}'
+            '${s.finishedEarly ? ', закончил(а) раньше времени' : ''}',
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textSoft,
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final l in s.logs)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      l.name,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        height: 1.25,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${_statusRu(l.status)}'
+                    '${l.actualSec > 0 ? ' · ${_secLabel(l.actualSec.round())}' : ''}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: _statusColor(l.status),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _journalItem(WorkoutEntry e) {
+    final open = _open.contains(e.id);
+    final s = e.session;
+    return Dismissible(
+      key: ValueKey('w${e.id}'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(
+          color: AppColors.danger,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Icon(Icons.delete_rounded, color: Colors.white),
+      ),
+      onDismissed: (_) {
+        _open.remove(e.id);
+        _log?.remove(e.id);
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border, width: 1.5),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: s == null
+              ? null
+              : () => setState(() {
+                  open ? _open.remove(e.id) : _open.add(e.id);
+                }),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.fitness_center_rounded,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            e.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${_dayLabel(e.date)}'
+                            '${e.finishedEarly ? ' · оборвана' : ''}'
+                            '${s != null ? (open ? ' · свернуть' : ' · по шагам') : ''}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textSoft,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '${e.minutes} мин',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        Text(
+                          '~${e.kcal} ккал',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textSoft,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                if (open && s != null) _scenario(s),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _historyItem(PlanRecord r) {
+    final done = r.status == 'done';
+    final late = r.status == 'skipped';
+    final label = done ? 'сделан' : (late ? 'не сделан' : 'ещё впереди');
+    final color = done
+        ? AppColors.mint
+        : (late ? AppColors.danger : AppColors.textSoft);
+    final names = r.plan.items
+        .map((i) => i.exercise?.title.split(':').first ?? i.id)
+        .join(', ');
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${_dayLabel(r.plan.date)} · ${r.plan.title}',
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            names,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.3,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSoft,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final today = _day(DateTime.now());
@@ -489,9 +787,26 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
           const SizedBox(height: 18),
           const _SectionTitle('Упражнения'),
           const SizedBox(height: 8),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.primaryLine, width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            onPressed: _addCustom,
+            icon: const Icon(Icons.add_rounded),
+            label: const Text(
+              'Добавить своё упражнение',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+          const SizedBox(height: 10),
           for (final e in ExerciseCatalog.all) _exerciseTile(e),
           const SizedBox(height: 14),
-          const _SectionTitle('Журнал'),
+          _SectionTitle('Журнал${_list.isEmpty ? '' : ' (${_list.length})'}'),
           const SizedBox(height: 8),
           if (_list.isEmpty)
             const Padding(
@@ -506,81 +821,31 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 ),
               ),
             ),
-          for (final e in _list)
-            Dismissible(
-              key: ValueKey('w${e.id}'),
-              direction: DismissDirection.endToStart,
-              background: Container(
-                alignment: Alignment.centerRight,
-                padding: const EdgeInsets.only(right: 20),
-                margin: const EdgeInsets.only(bottom: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.danger,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Icon(Icons.delete_rounded, color: Colors.white),
-              ),
-              onDismissed: (_) => _log?.remove(e.id),
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border, width: 1.5),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.fitness_center_rounded,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            e.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            _dayLabel(e.date),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textSoft,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '${e.minutes} мин',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        Text(
-                          '~${e.kcal} ккал',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textSoft,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+          for (final e in _list.take(_shown)) _journalItem(e),
+          if (_list.length > _shown)
+            TextButton(
+              onPressed: () => setState(() => _shown += 30),
+              child: Text(
+                'Показать ещё (осталось ${_list.length - _shown})',
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
+          if (_history.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            _SectionTitle('Планы по дням (${_history.length})'),
+            const SizedBox(height: 4),
+            const Text(
+              'Что планировалось и что в итоге сделано. Здесь же видно, какие планы остались несделанными.',
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSoft,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final r in _history.take(30)) _historyItem(r),
+          ],
         ],
       ),
     );

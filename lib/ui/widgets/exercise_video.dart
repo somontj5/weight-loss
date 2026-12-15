@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -34,10 +37,15 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
 
   Future<void> _start() async {
     try {
-      final c = VideoPlayerController.asset(
-        widget.exercise.clipAsset,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
+      final e = widget.exercise;
+      final opts = VideoPlayerOptions(mixWithOthers: true);
+      if (e.custom) {
+        final path = e.videoPath;
+        if (path == null || kIsWeb || !File(path).existsSync()) return;
+      }
+      final c = e.custom
+          ? VideoPlayerController.file(File(e.videoPath!), videoPlayerOptions: opts)
+          : VideoPlayerController.asset(e.clipAsset, videoPlayerOptions: opts);
       _c = c;
       await c.initialize();
       await c.setLooping(true);
@@ -78,11 +86,7 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(
-                widget.exercise.posterAsset,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              ),
+              _poster(widget.exercise, const SizedBox.shrink()),
               if (_ready && c != null) VideoPlayer(c),
             ],
           ),
@@ -106,12 +110,37 @@ class ExerciseThumb extends StatelessWidget {
       child: SizedBox(
         width: width,
         height: width * 336 / 360,
-        child: Image.asset(
-          exercise.posterAsset,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.surface),
+        child: _poster(
+          exercise,
+          const ColoredBox(
+            color: AppColors.surface,
+            child: Center(
+              child: Icon(
+                Icons.play_circle_outline_rounded,
+                color: AppColors.textSoft,
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+/// Постер: из assets у встроенных, из файла у своих.
+Widget _poster(Exercise e, Widget fallback) {
+  if (e.custom) {
+    final p = e.posterPath;
+    if (p == null || kIsWeb) return fallback;
+    return Image.file(
+      File(p),
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => fallback,
+    );
+  }
+  return Image.asset(
+    e.posterAsset,
+    fit: BoxFit.cover,
+    errorBuilder: (_, _, _) => fallback,
+  );
 }

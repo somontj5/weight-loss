@@ -93,7 +93,7 @@ void main() {
               ));
         }
         await t.runAsync(app.load);
-        final chat = ChatProvider(deps.chat, deps.conversation);
+        final chat = ChatProvider(deps.chat, deps.conversation, deps.media);
         homeTab.value = name == 'workouts' ? 1 : (name == 'ration' ? 2 : 0);
 
         Widget home;

@@ -19,9 +19,12 @@ import 'package:weightloss/domain/notifications/notification_gateway.dart';
 import 'package:weightloss/domain/notifications/notification_models.dart'
     show PlanInput;
 import 'package:weightloss/domain/notifications/notification_service.dart';
+import 'package:weightloss/data/media_store.dart';
+import 'package:weightloss/domain/workouts/custom_exercises.dart';
 import 'package:weightloss/domain/workouts/exercise_catalog.dart';
 import 'package:weightloss/domain/workouts/workout_log.dart';
 import 'package:weightloss/domain/workouts/workout_plan.dart';
+import 'package:weightloss/domain/history/history_block.dart';
 import 'package:weightloss/domain/streak/streak_service.dart';
 import 'package:weightloss/domain/time/time_block.dart';
 import 'package:weightloss/services/ai/key_store.dart';
@@ -60,7 +63,8 @@ class AppDeps {
     keys = keyStore ?? KeyStore();
     quota = QuotaManager(usage, aiConfig);
     memoryService = MemoryService(memoryRepo);
-    exporter = DataExportService(db);
+    media = MediaStore();
+    exporter = DataExportService(db, media);
 
     settings = SettingsRepositoryImpl(db);
     profileService = ProfileService(profiles, settings: settings);
@@ -81,8 +85,11 @@ class AppDeps {
       profiles: profiles,
       diary: diary,
     );
+    customExercises = CustomExerciseService(db, media);
     workoutLog = WorkoutLog(db, profiles);
     workoutPlan = WorkoutPlanService(
+      db: db,
+      catalogReady: customExercises.ensureLoaded,
       settings: settings,
       healthText: () async {
         final facts = await memoryRepo.active();
@@ -99,6 +106,7 @@ class AppDeps {
       trainingMinutes: () async =>
           (await profiles.getProfile())?.trainingMinutes ?? 20,
     );
+    history = HistoryBlock(db, workoutLog);
     streak = StreakService(
       diary,
       startedAt: () async => (await profiles.getGoal())?.startDate,
@@ -199,10 +207,13 @@ class AppDeps {
       calc: diaryCalc,
       onScheduleDirty: notifications.reschedule,
       coachBlock: workoutLog.block,
-      workoutBlock: () async =>
-          '${ExerciseCatalog.aiBlock()}\n\n${await workoutPlan.block()}',
+      workoutBlock: () async {
+        await customExercises.ensureLoaded();
+        return '${ExerciseCatalog.aiBlock()}\n\n${await workoutPlan.block()}';
+      },
       timeBlock: timeBlock.build,
       streakBlock: streak.block,
+      historyBlock: history.build,
       afterReply: () async {
         await weight.commitAsked();
         streak.touch();
@@ -249,6 +260,8 @@ class AppDeps {
   late final QuotaManager quota;
   late final ProfileService profileService;
   late final MemoryService memoryService;
+  late final MediaStore media;
+  late final CustomExerciseService customExercises;
   late final DataExportService exporter;
   late final SettingsRepository settings;
   late final DiaryService diary;
@@ -258,6 +271,7 @@ class AppDeps {
   late final KeyStore keys;
   late final WorkoutLog workoutLog;
   late final WorkoutPlanService workoutPlan;
+  late final HistoryBlock history;
   late final StreakService streak;
   late final TimeBlock timeBlock;
   late final MealPlanRepository mealPlanRepo;

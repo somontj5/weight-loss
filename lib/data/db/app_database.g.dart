@@ -3669,10 +3669,10 @@ class DiaryEntriesRow extends DataClass implements Insertable<DiaryEntriesRow> {
   final int? messageId;
   final DateTime createdAt;
 
-  /// (v2) Еда вне плана: человек сам или Фитти пометили приём как «срыв».
+  /// (v2) Еда вне плана: человек сам или Fitty пометили приём как «срыв».
   final bool offPlan;
 
-  /// (v3) Связь с пунктом рациона (meal_plan_items.id), если Фитти её указал.
+  /// (v3) Связь с пунктом рациона (meal_plan_items.id), если Fitty её указал.
   final int? planItemId;
 
   /// (v2) Короткая заметка к записи.
@@ -4703,6 +4703,17 @@ class $WorkoutResultsTable extends WorkoutResults
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _detailsJsonMeta = const VerificationMeta(
+    'detailsJson',
+  );
+  @override
+  late final GeneratedColumn<String> detailsJson = GeneratedColumn<String>(
+    'details_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4717,6 +4728,7 @@ class $WorkoutResultsTable extends WorkoutResults
     durationSec,
     kcal,
     note,
+    detailsJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4815,6 +4827,15 @@ class $WorkoutResultsTable extends WorkoutResults
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('details_json')) {
+      context.handle(
+        _detailsJsonMeta,
+        detailsJson.isAcceptableOrUnknown(
+          data['details_json']!,
+          _detailsJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4872,6 +4893,10 @@ class $WorkoutResultsTable extends WorkoutResults
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      detailsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}details_json'],
+      ),
     );
   }
 
@@ -4897,6 +4922,10 @@ class WorkoutResultsRow extends DataClass
   final int durationSec;
   final int kcal;
   final String? note;
+
+  /// (v4) Сценарий тренировки: JSON сессии (какие упражнения, что сделано,
+  /// пропущено, паузы). Пусто у ручных записей.
+  final String? detailsJson;
   const WorkoutResultsRow({
     required this.id,
     this.workoutId,
@@ -4910,6 +4939,7 @@ class WorkoutResultsRow extends DataClass
     required this.durationSec,
     required this.kcal,
     this.note,
+    this.detailsJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4932,6 +4962,9 @@ class WorkoutResultsRow extends DataClass
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || detailsJson != null) {
+      map['details_json'] = Variable<String>(detailsJson);
+    }
     return map;
   }
 
@@ -4953,6 +4986,9 @@ class WorkoutResultsRow extends DataClass
       durationSec: Value(durationSec),
       kcal: Value(kcal),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      detailsJson: detailsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(detailsJson),
     );
   }
 
@@ -4974,6 +5010,7 @@ class WorkoutResultsRow extends DataClass
       durationSec: serializer.fromJson<int>(json['durationSec']),
       kcal: serializer.fromJson<int>(json['kcal']),
       note: serializer.fromJson<String?>(json['note']),
+      detailsJson: serializer.fromJson<String?>(json['detailsJson']),
     );
   }
   @override
@@ -4992,6 +5029,7 @@ class WorkoutResultsRow extends DataClass
       'durationSec': serializer.toJson<int>(durationSec),
       'kcal': serializer.toJson<int>(kcal),
       'note': serializer.toJson<String?>(note),
+      'detailsJson': serializer.toJson<String?>(detailsJson),
     };
   }
 
@@ -5008,6 +5046,7 @@ class WorkoutResultsRow extends DataClass
     int? durationSec,
     int? kcal,
     Value<String?> note = const Value.absent(),
+    Value<String?> detailsJson = const Value.absent(),
   }) => WorkoutResultsRow(
     id: id ?? this.id,
     workoutId: workoutId.present ? workoutId.value : this.workoutId,
@@ -5021,6 +5060,7 @@ class WorkoutResultsRow extends DataClass
     durationSec: durationSec ?? this.durationSec,
     kcal: kcal ?? this.kcal,
     note: note.present ? note.value : this.note,
+    detailsJson: detailsJson.present ? detailsJson.value : this.detailsJson,
   );
   WorkoutResultsRow copyWithCompanion(WorkoutResultsCompanion data) {
     return WorkoutResultsRow(
@@ -5046,6 +5086,9 @@ class WorkoutResultsRow extends DataClass
           : this.durationSec,
       kcal: data.kcal.present ? data.kcal.value : this.kcal,
       note: data.note.present ? data.note.value : this.note,
+      detailsJson: data.detailsJson.present
+          ? data.detailsJson.value
+          : this.detailsJson,
     );
   }
 
@@ -5063,7 +5106,8 @@ class WorkoutResultsRow extends DataClass
           ..write('pausedSeconds: $pausedSeconds, ')
           ..write('durationSec: $durationSec, ')
           ..write('kcal: $kcal, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('detailsJson: $detailsJson')
           ..write(')'))
         .toString();
   }
@@ -5082,6 +5126,7 @@ class WorkoutResultsRow extends DataClass
     durationSec,
     kcal,
     note,
+    detailsJson,
   );
   @override
   bool operator ==(Object other) =>
@@ -5098,7 +5143,8 @@ class WorkoutResultsRow extends DataClass
           other.pausedSeconds == this.pausedSeconds &&
           other.durationSec == this.durationSec &&
           other.kcal == this.kcal &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.detailsJson == this.detailsJson);
 }
 
 class WorkoutResultsCompanion extends UpdateCompanion<WorkoutResultsRow> {
@@ -5114,6 +5160,7 @@ class WorkoutResultsCompanion extends UpdateCompanion<WorkoutResultsRow> {
   final Value<int> durationSec;
   final Value<int> kcal;
   final Value<String?> note;
+  final Value<String?> detailsJson;
   const WorkoutResultsCompanion({
     this.id = const Value.absent(),
     this.workoutId = const Value.absent(),
@@ -5127,6 +5174,7 @@ class WorkoutResultsCompanion extends UpdateCompanion<WorkoutResultsRow> {
     this.durationSec = const Value.absent(),
     this.kcal = const Value.absent(),
     this.note = const Value.absent(),
+    this.detailsJson = const Value.absent(),
   });
   WorkoutResultsCompanion.insert({
     this.id = const Value.absent(),
@@ -5141,6 +5189,7 @@ class WorkoutResultsCompanion extends UpdateCompanion<WorkoutResultsRow> {
     this.durationSec = const Value.absent(),
     this.kcal = const Value.absent(),
     this.note = const Value.absent(),
+    this.detailsJson = const Value.absent(),
   }) : startedAt = Value(startedAt),
        status = Value(status);
   static Insertable<WorkoutResultsRow> custom({
@@ -5156,6 +5205,7 @@ class WorkoutResultsCompanion extends UpdateCompanion<WorkoutResultsRow> {
     Expression<int>? durationSec,
     Expression<int>? kcal,
     Expression<String>? note,
+    Expression<String>? detailsJson,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5170,6 +5220,7 @@ class WorkoutResultsCompanion extends UpdateCompanion<WorkoutResultsRow> {
       if (durationSec != null) 'duration_sec': durationSec,
       if (kcal != null) 'kcal': kcal,
       if (note != null) 'note': note,
+      if (detailsJson != null) 'details_json': detailsJson,
     });
   }
 
@@ -5186,6 +5237,7 @@ class WorkoutResultsCompanion extends UpdateCompanion<WorkoutResultsRow> {
     Value<int>? durationSec,
     Value<int>? kcal,
     Value<String?>? note,
+    Value<String?>? detailsJson,
   }) {
     return WorkoutResultsCompanion(
       id: id ?? this.id,
@@ -5200,6 +5252,7 @@ class WorkoutResultsCompanion extends UpdateCompanion<WorkoutResultsRow> {
       durationSec: durationSec ?? this.durationSec,
       kcal: kcal ?? this.kcal,
       note: note ?? this.note,
+      detailsJson: detailsJson ?? this.detailsJson,
     );
   }
 
@@ -5242,6 +5295,9 @@ class WorkoutResultsCompanion extends UpdateCompanion<WorkoutResultsRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (detailsJson.present) {
+      map['details_json'] = Variable<String>(detailsJson.value);
+    }
     return map;
   }
 
@@ -5259,7 +5315,8 @@ class WorkoutResultsCompanion extends UpdateCompanion<WorkoutResultsRow> {
           ..write('pausedSeconds: $pausedSeconds, ')
           ..write('durationSec: $durationSec, ')
           ..write('kcal: $kcal, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('detailsJson: $detailsJson')
           ..write(')'))
         .toString();
   }
@@ -8173,6 +8230,711 @@ class MealPlanItemsCompanion extends UpdateCompanion<MealPlanItemsRow> {
   }
 }
 
+class $CustomExercisesTable extends CustomExercises
+    with TableInfo<$CustomExercisesTable, CustomExercisesRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CustomExercisesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _videoPathMeta = const VerificationMeta(
+    'videoPath',
+  );
+  @override
+  late final GeneratedColumn<String> videoPath = GeneratedColumn<String>(
+    'video_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _posterPathMeta = const VerificationMeta(
+    'posterPath',
+  );
+  @override
+  late final GeneratedColumn<String> posterPath = GeneratedColumn<String>(
+    'poster_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('main'),
+  );
+  static const VerificationMeta _intensityMeta = const VerificationMeta(
+    'intensity',
+  );
+  @override
+  late final GeneratedColumn<String> intensity = GeneratedColumn<String>(
+    'intensity',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('средняя'),
+  );
+  static const VerificationMeta _minutesMeta = const VerificationMeta(
+    'minutes',
+  );
+  @override
+  late final GeneratedColumn<int> minutes = GeneratedColumn<int>(
+    'minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(3),
+  );
+  static const VerificationMeta _kcalPerMinMeta = const VerificationMeta(
+    'kcalPerMin',
+  );
+  @override
+  late final GeneratedColumn<int> kcalPerMin = GeneratedColumn<int>(
+    'kcal_per_min',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(5),
+  );
+  static const VerificationMeta _musclesMeta = const VerificationMeta(
+    'muscles',
+  );
+  @override
+  late final GeneratedColumn<String> muscles = GeneratedColumn<String>(
+    'muscles',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _contraindicationsMeta = const VerificationMeta(
+    'contraindications',
+  );
+  @override
+  late final GeneratedColumn<String> contraindications =
+      GeneratedColumn<String>(
+        'contraindications',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    description,
+    videoPath,
+    posterPath,
+    role,
+    intensity,
+    minutes,
+    kcalPerMin,
+    muscles,
+    contraindications,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'custom_exercises';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CustomExercisesRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('video_path')) {
+      context.handle(
+        _videoPathMeta,
+        videoPath.isAcceptableOrUnknown(data['video_path']!, _videoPathMeta),
+      );
+    }
+    if (data.containsKey('poster_path')) {
+      context.handle(
+        _posterPathMeta,
+        posterPath.isAcceptableOrUnknown(data['poster_path']!, _posterPathMeta),
+      );
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    }
+    if (data.containsKey('intensity')) {
+      context.handle(
+        _intensityMeta,
+        intensity.isAcceptableOrUnknown(data['intensity']!, _intensityMeta),
+      );
+    }
+    if (data.containsKey('minutes')) {
+      context.handle(
+        _minutesMeta,
+        minutes.isAcceptableOrUnknown(data['minutes']!, _minutesMeta),
+      );
+    }
+    if (data.containsKey('kcal_per_min')) {
+      context.handle(
+        _kcalPerMinMeta,
+        kcalPerMin.isAcceptableOrUnknown(
+          data['kcal_per_min']!,
+          _kcalPerMinMeta,
+        ),
+      );
+    }
+    if (data.containsKey('muscles')) {
+      context.handle(
+        _musclesMeta,
+        muscles.isAcceptableOrUnknown(data['muscles']!, _musclesMeta),
+      );
+    }
+    if (data.containsKey('contraindications')) {
+      context.handle(
+        _contraindicationsMeta,
+        contraindications.isAcceptableOrUnknown(
+          data['contraindications']!,
+          _contraindicationsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CustomExercisesRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CustomExercisesRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      videoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}video_path'],
+      ),
+      posterPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}poster_path'],
+      ),
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      intensity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}intensity'],
+      )!,
+      minutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minutes'],
+      )!,
+      kcalPerMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}kcal_per_min'],
+      )!,
+      muscles: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}muscles'],
+      )!,
+      contraindications: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contraindications'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CustomExercisesTable createAlias(String alias) {
+    return $CustomExercisesTable(attachedDatabase, alias);
+  }
+}
+
+class CustomExercisesRow extends DataClass
+    implements Insertable<CustomExercisesRow> {
+  final int id;
+  final String title;
+
+  /// Описание: каждая строка — один шаг.
+  final String description;
+  final String? videoPath;
+  final String? posterPath;
+
+  /// warmup | main | cooldown
+  final String role;
+
+  /// низкая | средняя | высокая
+  final String intensity;
+  final int minutes;
+  final int kcalPerMin;
+  final String muscles;
+
+  /// Противопоказания через «;».
+  final String contraindications;
+  final DateTime createdAt;
+  const CustomExercisesRow({
+    required this.id,
+    required this.title,
+    required this.description,
+    this.videoPath,
+    this.posterPath,
+    required this.role,
+    required this.intensity,
+    required this.minutes,
+    required this.kcalPerMin,
+    required this.muscles,
+    required this.contraindications,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    map['description'] = Variable<String>(description);
+    if (!nullToAbsent || videoPath != null) {
+      map['video_path'] = Variable<String>(videoPath);
+    }
+    if (!nullToAbsent || posterPath != null) {
+      map['poster_path'] = Variable<String>(posterPath);
+    }
+    map['role'] = Variable<String>(role);
+    map['intensity'] = Variable<String>(intensity);
+    map['minutes'] = Variable<int>(minutes);
+    map['kcal_per_min'] = Variable<int>(kcalPerMin);
+    map['muscles'] = Variable<String>(muscles);
+    map['contraindications'] = Variable<String>(contraindications);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  CustomExercisesCompanion toCompanion(bool nullToAbsent) {
+    return CustomExercisesCompanion(
+      id: Value(id),
+      title: Value(title),
+      description: Value(description),
+      videoPath: videoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(videoPath),
+      posterPath: posterPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(posterPath),
+      role: Value(role),
+      intensity: Value(intensity),
+      minutes: Value(minutes),
+      kcalPerMin: Value(kcalPerMin),
+      muscles: Value(muscles),
+      contraindications: Value(contraindications),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CustomExercisesRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CustomExercisesRow(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String>(json['description']),
+      videoPath: serializer.fromJson<String?>(json['videoPath']),
+      posterPath: serializer.fromJson<String?>(json['posterPath']),
+      role: serializer.fromJson<String>(json['role']),
+      intensity: serializer.fromJson<String>(json['intensity']),
+      minutes: serializer.fromJson<int>(json['minutes']),
+      kcalPerMin: serializer.fromJson<int>(json['kcalPerMin']),
+      muscles: serializer.fromJson<String>(json['muscles']),
+      contraindications: serializer.fromJson<String>(json['contraindications']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String>(description),
+      'videoPath': serializer.toJson<String?>(videoPath),
+      'posterPath': serializer.toJson<String?>(posterPath),
+      'role': serializer.toJson<String>(role),
+      'intensity': serializer.toJson<String>(intensity),
+      'minutes': serializer.toJson<int>(minutes),
+      'kcalPerMin': serializer.toJson<int>(kcalPerMin),
+      'muscles': serializer.toJson<String>(muscles),
+      'contraindications': serializer.toJson<String>(contraindications),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  CustomExercisesRow copyWith({
+    int? id,
+    String? title,
+    String? description,
+    Value<String?> videoPath = const Value.absent(),
+    Value<String?> posterPath = const Value.absent(),
+    String? role,
+    String? intensity,
+    int? minutes,
+    int? kcalPerMin,
+    String? muscles,
+    String? contraindications,
+    DateTime? createdAt,
+  }) => CustomExercisesRow(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    videoPath: videoPath.present ? videoPath.value : this.videoPath,
+    posterPath: posterPath.present ? posterPath.value : this.posterPath,
+    role: role ?? this.role,
+    intensity: intensity ?? this.intensity,
+    minutes: minutes ?? this.minutes,
+    kcalPerMin: kcalPerMin ?? this.kcalPerMin,
+    muscles: muscles ?? this.muscles,
+    contraindications: contraindications ?? this.contraindications,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  CustomExercisesRow copyWithCompanion(CustomExercisesCompanion data) {
+    return CustomExercisesRow(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      videoPath: data.videoPath.present ? data.videoPath.value : this.videoPath,
+      posterPath: data.posterPath.present
+          ? data.posterPath.value
+          : this.posterPath,
+      role: data.role.present ? data.role.value : this.role,
+      intensity: data.intensity.present ? data.intensity.value : this.intensity,
+      minutes: data.minutes.present ? data.minutes.value : this.minutes,
+      kcalPerMin: data.kcalPerMin.present
+          ? data.kcalPerMin.value
+          : this.kcalPerMin,
+      muscles: data.muscles.present ? data.muscles.value : this.muscles,
+      contraindications: data.contraindications.present
+          ? data.contraindications.value
+          : this.contraindications,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomExercisesRow(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('videoPath: $videoPath, ')
+          ..write('posterPath: $posterPath, ')
+          ..write('role: $role, ')
+          ..write('intensity: $intensity, ')
+          ..write('minutes: $minutes, ')
+          ..write('kcalPerMin: $kcalPerMin, ')
+          ..write('muscles: $muscles, ')
+          ..write('contraindications: $contraindications, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    description,
+    videoPath,
+    posterPath,
+    role,
+    intensity,
+    minutes,
+    kcalPerMin,
+    muscles,
+    contraindications,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CustomExercisesRow &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.videoPath == this.videoPath &&
+          other.posterPath == this.posterPath &&
+          other.role == this.role &&
+          other.intensity == this.intensity &&
+          other.minutes == this.minutes &&
+          other.kcalPerMin == this.kcalPerMin &&
+          other.muscles == this.muscles &&
+          other.contraindications == this.contraindications &&
+          other.createdAt == this.createdAt);
+}
+
+class CustomExercisesCompanion extends UpdateCompanion<CustomExercisesRow> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<String> description;
+  final Value<String?> videoPath;
+  final Value<String?> posterPath;
+  final Value<String> role;
+  final Value<String> intensity;
+  final Value<int> minutes;
+  final Value<int> kcalPerMin;
+  final Value<String> muscles;
+  final Value<String> contraindications;
+  final Value<DateTime> createdAt;
+  const CustomExercisesCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.videoPath = const Value.absent(),
+    this.posterPath = const Value.absent(),
+    this.role = const Value.absent(),
+    this.intensity = const Value.absent(),
+    this.minutes = const Value.absent(),
+    this.kcalPerMin = const Value.absent(),
+    this.muscles = const Value.absent(),
+    this.contraindications = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  CustomExercisesCompanion.insert({
+    this.id = const Value.absent(),
+    required String title,
+    this.description = const Value.absent(),
+    this.videoPath = const Value.absent(),
+    this.posterPath = const Value.absent(),
+    this.role = const Value.absent(),
+    this.intensity = const Value.absent(),
+    this.minutes = const Value.absent(),
+    this.kcalPerMin = const Value.absent(),
+    this.muscles = const Value.absent(),
+    this.contraindications = const Value.absent(),
+    required DateTime createdAt,
+  }) : title = Value(title),
+       createdAt = Value(createdAt);
+  static Insertable<CustomExercisesRow> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<String>? videoPath,
+    Expression<String>? posterPath,
+    Expression<String>? role,
+    Expression<String>? intensity,
+    Expression<int>? minutes,
+    Expression<int>? kcalPerMin,
+    Expression<String>? muscles,
+    Expression<String>? contraindications,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (videoPath != null) 'video_path': videoPath,
+      if (posterPath != null) 'poster_path': posterPath,
+      if (role != null) 'role': role,
+      if (intensity != null) 'intensity': intensity,
+      if (minutes != null) 'minutes': minutes,
+      if (kcalPerMin != null) 'kcal_per_min': kcalPerMin,
+      if (muscles != null) 'muscles': muscles,
+      if (contraindications != null) 'contraindications': contraindications,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  CustomExercisesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? title,
+    Value<String>? description,
+    Value<String?>? videoPath,
+    Value<String?>? posterPath,
+    Value<String>? role,
+    Value<String>? intensity,
+    Value<int>? minutes,
+    Value<int>? kcalPerMin,
+    Value<String>? muscles,
+    Value<String>? contraindications,
+    Value<DateTime>? createdAt,
+  }) {
+    return CustomExercisesCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      videoPath: videoPath ?? this.videoPath,
+      posterPath: posterPath ?? this.posterPath,
+      role: role ?? this.role,
+      intensity: intensity ?? this.intensity,
+      minutes: minutes ?? this.minutes,
+      kcalPerMin: kcalPerMin ?? this.kcalPerMin,
+      muscles: muscles ?? this.muscles,
+      contraindications: contraindications ?? this.contraindications,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (videoPath.present) {
+      map['video_path'] = Variable<String>(videoPath.value);
+    }
+    if (posterPath.present) {
+      map['poster_path'] = Variable<String>(posterPath.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (intensity.present) {
+      map['intensity'] = Variable<String>(intensity.value);
+    }
+    if (minutes.present) {
+      map['minutes'] = Variable<int>(minutes.value);
+    }
+    if (kcalPerMin.present) {
+      map['kcal_per_min'] = Variable<int>(kcalPerMin.value);
+    }
+    if (muscles.present) {
+      map['muscles'] = Variable<String>(muscles.value);
+    }
+    if (contraindications.present) {
+      map['contraindications'] = Variable<String>(contraindications.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomExercisesCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('videoPath: $videoPath, ')
+          ..write('posterPath: $posterPath, ')
+          ..write('role: $role, ')
+          ..write('intensity: $intensity, ')
+          ..write('minutes: $minutes, ')
+          ..write('kcalPerMin: $kcalPerMin, ')
+          ..write('muscles: $muscles, ')
+          ..write('contraindications: $contraindications, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8192,6 +8954,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ApiUsageTable apiUsage = $ApiUsageTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $MealPlanItemsTable mealPlanItems = $MealPlanItemsTable(this);
+  late final $CustomExercisesTable customExercises = $CustomExercisesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8211,6 +8976,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     apiUsage,
     appSettings,
     mealPlanItems,
+    customExercises,
   ];
 }
 
@@ -10417,6 +11183,7 @@ typedef $$WorkoutResultsTableCreateCompanionBuilder =
       Value<int> durationSec,
       Value<int> kcal,
       Value<String?> note,
+      Value<String?> detailsJson,
     });
 typedef $$WorkoutResultsTableUpdateCompanionBuilder =
     WorkoutResultsCompanion Function({
@@ -10432,6 +11199,7 @@ typedef $$WorkoutResultsTableUpdateCompanionBuilder =
       Value<int> durationSec,
       Value<int> kcal,
       Value<String?> note,
+      Value<String?> detailsJson,
     });
 
 class $$WorkoutResultsTableFilterComposer
@@ -10500,6 +11268,11 @@ class $$WorkoutResultsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get detailsJson => $composableBuilder(
+    column: $table.detailsJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10572,6 +11345,11 @@ class $$WorkoutResultsTableOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get detailsJson => $composableBuilder(
+    column: $table.detailsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WorkoutResultsTableAnnotationComposer
@@ -10628,6 +11406,11 @@ class $$WorkoutResultsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get detailsJson => $composableBuilder(
+    column: $table.detailsJson,
+    builder: (column) => column,
+  );
 }
 
 class $$WorkoutResultsTableTableManager
@@ -10679,6 +11462,7 @@ class $$WorkoutResultsTableTableManager
                 Value<int> durationSec = const Value.absent(),
                 Value<int> kcal = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> detailsJson = const Value.absent(),
               }) => WorkoutResultsCompanion(
                 id: id,
                 workoutId: workoutId,
@@ -10692,6 +11476,7 @@ class $$WorkoutResultsTableTableManager
                 durationSec: durationSec,
                 kcal: kcal,
                 note: note,
+                detailsJson: detailsJson,
               ),
           createCompanionCallback:
               ({
@@ -10707,6 +11492,7 @@ class $$WorkoutResultsTableTableManager
                 Value<int> durationSec = const Value.absent(),
                 Value<int> kcal = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> detailsJson = const Value.absent(),
               }) => WorkoutResultsCompanion.insert(
                 id: id,
                 workoutId: workoutId,
@@ -10720,6 +11506,7 @@ class $$WorkoutResultsTableTableManager
                 durationSec: durationSec,
                 kcal: kcal,
                 note: note,
+                detailsJson: detailsJson,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -12271,6 +13058,351 @@ typedef $$MealPlanItemsTableProcessedTableManager =
       MealPlanItemsRow,
       PrefetchHooks Function()
     >;
+typedef $$CustomExercisesTableCreateCompanionBuilder =
+    CustomExercisesCompanion Function({
+      Value<int> id,
+      required String title,
+      Value<String> description,
+      Value<String?> videoPath,
+      Value<String?> posterPath,
+      Value<String> role,
+      Value<String> intensity,
+      Value<int> minutes,
+      Value<int> kcalPerMin,
+      Value<String> muscles,
+      Value<String> contraindications,
+      required DateTime createdAt,
+    });
+typedef $$CustomExercisesTableUpdateCompanionBuilder =
+    CustomExercisesCompanion Function({
+      Value<int> id,
+      Value<String> title,
+      Value<String> description,
+      Value<String?> videoPath,
+      Value<String?> posterPath,
+      Value<String> role,
+      Value<String> intensity,
+      Value<int> minutes,
+      Value<int> kcalPerMin,
+      Value<String> muscles,
+      Value<String> contraindications,
+      Value<DateTime> createdAt,
+    });
+
+class $$CustomExercisesTableFilterComposer
+    extends Composer<_$AppDatabase, $CustomExercisesTable> {
+  $$CustomExercisesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get videoPath => $composableBuilder(
+    column: $table.videoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get posterPath => $composableBuilder(
+    column: $table.posterPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get intensity => $composableBuilder(
+    column: $table.intensity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minutes => $composableBuilder(
+    column: $table.minutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get kcalPerMin => $composableBuilder(
+    column: $table.kcalPerMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get muscles => $composableBuilder(
+    column: $table.muscles,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contraindications => $composableBuilder(
+    column: $table.contraindications,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CustomExercisesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CustomExercisesTable> {
+  $$CustomExercisesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get videoPath => $composableBuilder(
+    column: $table.videoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get posterPath => $composableBuilder(
+    column: $table.posterPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get intensity => $composableBuilder(
+    column: $table.intensity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minutes => $composableBuilder(
+    column: $table.minutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kcalPerMin => $composableBuilder(
+    column: $table.kcalPerMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get muscles => $composableBuilder(
+    column: $table.muscles,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contraindications => $composableBuilder(
+    column: $table.contraindications,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CustomExercisesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CustomExercisesTable> {
+  $$CustomExercisesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get videoPath =>
+      $composableBuilder(column: $table.videoPath, builder: (column) => column);
+
+  GeneratedColumn<String> get posterPath => $composableBuilder(
+    column: $table.posterPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get intensity =>
+      $composableBuilder(column: $table.intensity, builder: (column) => column);
+
+  GeneratedColumn<int> get minutes =>
+      $composableBuilder(column: $table.minutes, builder: (column) => column);
+
+  GeneratedColumn<int> get kcalPerMin => $composableBuilder(
+    column: $table.kcalPerMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get muscles =>
+      $composableBuilder(column: $table.muscles, builder: (column) => column);
+
+  GeneratedColumn<String> get contraindications => $composableBuilder(
+    column: $table.contraindications,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$CustomExercisesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CustomExercisesTable,
+          CustomExercisesRow,
+          $$CustomExercisesTableFilterComposer,
+          $$CustomExercisesTableOrderingComposer,
+          $$CustomExercisesTableAnnotationComposer,
+          $$CustomExercisesTableCreateCompanionBuilder,
+          $$CustomExercisesTableUpdateCompanionBuilder,
+          (
+            CustomExercisesRow,
+            BaseReferences<
+              _$AppDatabase,
+              $CustomExercisesTable,
+              CustomExercisesRow
+            >,
+          ),
+          CustomExercisesRow,
+          PrefetchHooks Function()
+        > {
+  $$CustomExercisesTableTableManager(
+    _$AppDatabase db,
+    $CustomExercisesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CustomExercisesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CustomExercisesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CustomExercisesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<String?> videoPath = const Value.absent(),
+                Value<String?> posterPath = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> intensity = const Value.absent(),
+                Value<int> minutes = const Value.absent(),
+                Value<int> kcalPerMin = const Value.absent(),
+                Value<String> muscles = const Value.absent(),
+                Value<String> contraindications = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => CustomExercisesCompanion(
+                id: id,
+                title: title,
+                description: description,
+                videoPath: videoPath,
+                posterPath: posterPath,
+                role: role,
+                intensity: intensity,
+                minutes: minutes,
+                kcalPerMin: kcalPerMin,
+                muscles: muscles,
+                contraindications: contraindications,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String title,
+                Value<String> description = const Value.absent(),
+                Value<String?> videoPath = const Value.absent(),
+                Value<String?> posterPath = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> intensity = const Value.absent(),
+                Value<int> minutes = const Value.absent(),
+                Value<int> kcalPerMin = const Value.absent(),
+                Value<String> muscles = const Value.absent(),
+                Value<String> contraindications = const Value.absent(),
+                required DateTime createdAt,
+              }) => CustomExercisesCompanion.insert(
+                id: id,
+                title: title,
+                description: description,
+                videoPath: videoPath,
+                posterPath: posterPath,
+                role: role,
+                intensity: intensity,
+                minutes: minutes,
+                kcalPerMin: kcalPerMin,
+                muscles: muscles,
+                contraindications: contraindications,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CustomExercisesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CustomExercisesTable,
+      CustomExercisesRow,
+      $$CustomExercisesTableFilterComposer,
+      $$CustomExercisesTableOrderingComposer,
+      $$CustomExercisesTableAnnotationComposer,
+      $$CustomExercisesTableCreateCompanionBuilder,
+      $$CustomExercisesTableUpdateCompanionBuilder,
+      (
+        CustomExercisesRow,
+        BaseReferences<
+          _$AppDatabase,
+          $CustomExercisesTable,
+          CustomExercisesRow
+        >,
+      ),
+      CustomExercisesRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12303,4 +13435,6 @@ class $AppDatabaseManager {
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$MealPlanItemsTableTableManager get mealPlanItems =>
       $$MealPlanItemsTableTableManager(_db, _db.mealPlanItems);
+  $$CustomExercisesTableTableManager get customExercises =>
+      $$CustomExercisesTableTableManager(_db, _db.customExercises);
 }

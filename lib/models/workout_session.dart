@@ -26,6 +26,7 @@ class ExerciseLog {
   double kcal = 0;
 
   Map<String, dynamic> toJson() => {
+        'id': exerciseId,
         'exercise': name,
         'status': status,
         'plannedSec': plannedSec,
@@ -39,7 +40,7 @@ class ExerciseLog {
 
   factory ExerciseLog.fromJson(Map<String, dynamic> j) {
     final l = ExerciseLog(
-      exerciseId: '',
+      exerciseId: j['id']?.toString() ?? '',
       name: j['exercise']?.toString() ?? '',
       plannedSec: (j['plannedSec'] as num?)?.toInt() ?? 0,
       plannedRestSec: (j['plannedRestSec'] as num?)?.toInt() ?? 0,

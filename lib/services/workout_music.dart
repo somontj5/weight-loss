@@ -19,6 +19,11 @@ class WorkoutMusic extends ChangeNotifier {
   bool _wantPlaying = false;
   bool _disposed = false;
 
+  /// Что плееру уже сказали. Раннер дёргает setActive каждую секунду,
+  /// а плагину команды нужны только при смене состояния.
+  bool? _appliedActive;
+  bool _appliedRest = false;
+
   bool get enabled => _enabled;
 
   Future<void> init() async {
@@ -58,6 +63,17 @@ class WorkoutMusic extends ChangeNotifier {
   Future<void> setActive(bool active, {bool rest = false}) async {
     _wantPlaying = active;
     if (!_enabled) return;
+    if (_appliedActive == active && (!active || _appliedRest == rest)) return;
+    final volumeOnly = active && _appliedActive == true;
+    _appliedActive = active;
+    _appliedRest = rest;
+    await applyToPlayer(active, rest, volumeOnly);
+  }
+
+  /// Единственное место, где плагину уходят команды. Вызывается только
+  /// при смене состояния. В тестах подменяется.
+  @protected
+  Future<void> applyToPlayer(bool active, bool rest, bool volumeOnly) async {
     try {
       if (!active) {
         await _player?.pause();
@@ -66,6 +82,7 @@ class WorkoutMusic extends ChangeNotifier {
       final p = _ensure();
       if (p == null) return;
       await p.setVolume(rest ? _volumeRest : _volumeWork);
+      if (volumeOnly && _started) return;
       if (_started) {
         await p.resume();
       } else {
@@ -80,6 +97,7 @@ class WorkoutMusic extends ChangeNotifier {
 
   Future<void> toggle() async {
     _enabled = !_enabled;
+    _appliedActive = null;
     notifyListeners();
     try {
       final p = await SharedPreferences.getInstance();
@@ -96,6 +114,7 @@ class WorkoutMusic extends ChangeNotifier {
 
   Future<void> stop() async {
     _wantPlaying = false;
+    _appliedActive = null;
     try {
       await _player?.stop();
     } catch (_) {}

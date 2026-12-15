@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/foundation.dart';
 
+import 'package:weightloss/data/db/app_database.dart';
 import 'package:weightloss/domain/actions/action_dispatcher.dart';
 import 'package:weightloss/domain/settings/settings_repository.dart';
 import 'package:weightloss/domain/workouts/exercise_catalog.dart';
@@ -134,6 +136,13 @@ class ExerciseSafety {
       exerciseGroups(e).intersection(blocked);
 }
 
+/// План из истории с итоговым статусом: planned | done | skipped.
+class PlanRecord {
+  const PlanRecord({required this.plan, required this.status});
+  final WorkoutPlan plan;
+  final String status;
+}
+
 /// Автоматическая сборка тренировки под время человека.
 class WorkoutPlanner {
   const WorkoutPlanner._();
@@ -236,12 +245,20 @@ class WorkoutPlanService {
     required SettingsRepository settings,
     required Future<String> Function() healthText,
     required Future<int> Function() trainingMinutes,
+    AppDatabase? db,
+    Future<void> Function()? catalogReady,
     DateTime Function()? clock,
-  }) : _settings = settings,
+  }) : _db = db,
+       _catalogReady = catalogReady,
+       _settings = settings,
        _healthText = healthText,
        _trainingMinutes = trainingMinutes,
        _clock = clock ?? DateTime.now;
 
+  final AppDatabase? _db;
+
+  /// Ждёт загрузки своих упражнений: без них планы потеряют часть состава.
+  final Future<void> Function()? _catalogReady;
   final SettingsRepository _settings;
   final Future<String> Function() _healthText;
   final Future<int> Function() _trainingMinutes;
@@ -257,12 +274,87 @@ class WorkoutPlanService {
 
   /// Текущий план. План за прошедший день не показываем.
   Future<WorkoutPlan?> current() async {
+    await _catalogReady?.call();
     final p = WorkoutPlan.fromJson(
       await _settings.get(SettingKeys.workoutPlan),
     );
     if (p == null) return null;
-    if (p.date.isBefore(_today)) return null;
+    if (p.date.isBefore(_today)) {
+      // План остался в прошлом: в архиве он навсегда, статус по итогу дня.
+      await _archive(p, closed: true);
+      return null;
+    }
     return p;
+  }
+
+  /// Запись плана в историю (таблица workouts). Один день — одна запись,
+  /// последний вариант плана на этот день. Ничего не удаляется.
+  Future<void> _archive(WorkoutPlan p, {bool closed = false}) async {
+    final db = _db;
+    if (db == null) return;
+    try {
+      final from = DateTime(p.date.year, p.date.month, p.date.day);
+      final to = from.add(const Duration(days: 1));
+      final rows =
+          await (db.select(db.workouts)
+                ..where(
+                  (w) =>
+                      w.scheduledAt.isBiggerOrEqualValue(from) &
+                      w.scheduledAt.isSmallerThanValue(to),
+                )
+                ..orderBy([(w) => OrderingTerm.desc(w.id)])
+                ..limit(1))
+              .get();
+      final status = p.done ? 'done' : (closed ? 'skipped' : 'planned');
+      if (rows.isEmpty) {
+        await db
+            .into(db.workouts)
+            .insert(
+              WorkoutsCompanion.insert(
+                createdAt: _clock(),
+                scheduledAt: Value(from),
+                title: p.title,
+                planJson: Value(p.toJson()),
+                status: Value(status),
+              ),
+            );
+      } else {
+        final r = rows.first;
+        // Выполненный план не понижаем до «пропущен».
+        final st = r.status == 'done' ? 'done' : status;
+        await (db.update(db.workouts)..where((w) => w.id.equals(r.id))).write(
+          WorkoutsCompanion(
+            title: Value(p.title),
+            planJson: Value(p.toJson()),
+            status: Value(st),
+          ),
+        );
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('plan archive error: $e');
+    }
+  }
+
+  /// Все планы за всё время (свежие сверху): дата, название, состав, статус.
+  Future<List<PlanRecord>> history({int limit = 100000}) async {
+    final db = _db;
+    if (db == null) return const [];
+    await _catalogReady?.call();
+    final rows =
+        await (db.select(db.workouts)
+              ..orderBy([(w) => OrderingTerm.desc(w.scheduledAt)])
+              ..limit(limit))
+            .get();
+    return [
+      for (final r in rows)
+        if (WorkoutPlan.fromJson(r.planJson) case final p?)
+          PlanRecord(
+            plan: p,
+            status: r.status == 'planned' && p.date.isBefore(_today)
+                ? 'skipped'
+                : r.status,
+          ),
+    ];
   }
 
   Future<Set<String>> blockedGroups() async =>
@@ -272,10 +364,17 @@ class WorkoutPlanService {
 
   Future<void> save(WorkoutPlan plan) async {
     await _settings.set(SettingKeys.workoutPlan, plan.toJson());
+    await _archive(plan);
     revision.value++;
   }
 
   Future<void> clear() async {
+    await _catalogReady?.call();
+    final cur = WorkoutPlan.fromJson(
+      await _settings.get(SettingKeys.workoutPlan),
+    );
+    // Убранный план остаётся в истории как несделанный.
+    if (cur != null && !cur.done) await _archive(cur, closed: true);
     await _settings.remove(SettingKeys.workoutPlan);
     revision.value++;
   }

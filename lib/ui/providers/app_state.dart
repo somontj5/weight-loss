@@ -23,6 +23,12 @@ class AppState extends ChangeNotifier {
 
   Future<void> load() async {
     try {
+      await deps.exporter.migrateLegacyMedia();
+    } catch (_) {}
+    try {
+      await deps.customExercises.ensureLoaded();
+    } catch (_) {}
+    try {
       await _refresh();
     } catch (e) {
       if (kDebugMode) debugPrint('AppState.load error: $e');

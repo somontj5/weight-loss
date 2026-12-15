@@ -537,6 +537,10 @@ void main() {
     final tmp = AppDatabase(NativeDatabase.opened(raw));
     await tmp.customSelect('select 1').get();
     await tmp.customStatement('DROP TABLE meal_plan_items');
+    await tmp.customStatement('DROP TABLE custom_exercises');
+    await tmp.customStatement(
+      'ALTER TABLE workout_results DROP COLUMN details_json',
+    );
     await tmp.customStatement(
       'ALTER TABLE diary_entries DROP COLUMN plan_item_id',
     );
@@ -563,6 +567,6 @@ void main() {
         );
     final row = await db.select(db.mealPlanItems).getSingle();
     expect(row.status, 'planned');
-    expect(AppDatabase.dbSchemaVersion, 3);
+    expect(AppDatabase.dbSchemaVersion, 4);
   });
 }

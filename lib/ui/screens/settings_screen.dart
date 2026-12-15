@@ -1,8 +1,9 @@
-import 'dart:io' show File;
+import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:weightloss/data/repositories/data_export_service.dart';
 import 'package:weightloss/domain/notifications/notification_models.dart';
 import 'package:weightloss/domain/notifications/notification_service.dart';
 import 'package:weightloss/ui/providers/app_state.dart';
@@ -84,20 +85,71 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _export() async {
     setState(() => _busy = true);
-    File? exported;
     try {
       final app = context.read<AppState>();
-      exported = await app.deps.exporter.exportToFile();
+      final file = await app.deps.exporter.exportToFile();
+      // Файл остаётся в папке приложения, пока не сделана новая выгрузка:
+      // окно «Поделиться» читает его уже после закрытия этой функции.
       await Share.shareXFiles([
-        XFile(exported.path, mimeType: 'application/json'),
+        XFile(file.path, mimeType: 'application/zip'),
       ], subject: 'Fitty: мои данные');
     } catch (_) {
       _toast('Не удалось выгрузить данные');
     } finally {
-      // Выгрузка содержит все данные о здоровье: не оставляем копию на диске.
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _import() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text(
+          'Загрузить данные из файла?',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+        content: const Text(
+          'Всё, что сейчас есть в приложении, будет заменено данными из файла: профиль, переписка, дневник, тренировки, фото и голосовые. Выбери файл, который ты выгружал из Fitty (ZIP или JSON).',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Отмена'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text(
+              'Выбрать файл',
+              style: TextStyle(color: AppColors.danger),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final picked = await FilePicker.pickFiles(type: FileType.any);
+    final path = picked?.files.single.path;
+    if (path == null || !mounted) return;
+    setState(() => _busy = true);
+    final app = context.read<AppState>();
+    final chat = context.read<ChatProvider>();
+    try {
+      final r = await app.deps.exporter.importFromFile(path);
+      await app.deps.customExercises.reload();
+      await app.load();
+      await chat.load();
       try {
-        await exported?.delete();
+        await app.deps.notifications.reschedule();
       } catch (_) {}
+      final extra = r.missingFiles > 0
+          ? ' Часть фото и голосовых в файле отсутствовала (${r.missingFiles}).'
+          : '';
+      _toast('Загружено: ${r.rows} записей, ${r.files} файлов.$extra');
+    } on ImportException catch (e) {
+      _toast('Не удалось загрузить: ${e.message}');
+    } catch (_) {
+      _toast('Не удалось загрузить данные');
+    } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -284,7 +336,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Всё хранится только на этом телефоне. Можно выгрузить одним файлом или удалить совсем.',
+                'Всё хранится только на этом телефоне. В выгрузку входят переписка, дневник, тренировки, фото, голосовые и свои упражнения с видео. Выгруженный файл можно загрузить обратно, в том числе на новом телефоне.',
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.35,
@@ -294,9 +346,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 12),
               _Btn(
-                'Выгрузить все данные (JSON)',
+                'Выгрузить все данные (ZIP)',
                 Icons.ios_share_rounded,
                 _export,
+                enabled: !_busy,
+              ),
+              const SizedBox(height: 8),
+              _Btn(
+                'Загрузить данные из файла',
+                Icons.download_rounded,
+                _import,
                 enabled: !_busy,
               ),
               const SizedBox(height: 8),

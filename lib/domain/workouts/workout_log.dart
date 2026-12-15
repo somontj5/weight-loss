@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
@@ -5,6 +7,7 @@ import 'package:weightloss/data/db/app_database.dart';
 import 'package:weightloss/domain/actions/action_dispatcher.dart';
 import 'package:weightloss/domain/entities/part2_entities.dart';
 import 'package:weightloss/domain/repositories/repositories.dart';
+import 'package:weightloss/models/workout_session.dart';
 
 /// Одна записанная тренировка (человек занимался сам, по видео).
 class WorkoutEntry {
@@ -14,12 +17,19 @@ class WorkoutEntry {
     required this.title,
     required this.minutes,
     required this.kcal,
+    this.session,
+    this.finishedEarly = false,
   });
   final int id;
   final DateTime date;
   final String title;
   final int minutes;
   final int kcal;
+
+  /// Сценарий: какие упражнения были, что сделано и пропущено.
+  /// null у тренировок, записанных вручную или со слов человека.
+  final WorkoutSession? session;
+  final bool finishedEarly;
 }
 
 /// Журнал тренировок. Сюда попадают тренировки из плеера приложения, а
@@ -100,12 +110,18 @@ class WorkoutLog {
     required int pauses,
     required int pausedSec,
     required bool finishedEarly,
+    WorkoutSession? session,
+    int? workoutId,
   }) async {
     final t = title.trim().isEmpty ? defaultTitle : title.trim();
     final id = await _db
         .into(_db.workoutResults)
         .insert(
           WorkoutResultsCompanion.insert(
+            workoutId: Value(workoutId),
+            detailsJson: Value(
+              session == null ? null : jsonEncode(session.toJson()),
+            ),
             startedAt: startedAt,
             finishedAt: Value(
               startedAt.add(Duration(seconds: activeSec + pausedSec)),
@@ -129,6 +145,19 @@ class WorkoutLog {
     revision.value++;
   }
 
+  /// Все записи за всё время, свежие сверху.
+  Future<List<WorkoutEntry>> all() => recent(limit: 100000);
+
+  static WorkoutSession? _parse(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final m = jsonDecode(raw);
+      return m is Map ? WorkoutSession.fromJson(Map<String, dynamic>.from(m)) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<List<WorkoutEntry>> recent({int limit = 60}) async {
     final rows =
         await (_db.select(_db.workoutResults)
@@ -149,6 +178,8 @@ class WorkoutLog {
           title: r.note ?? defaultTitle,
           minutes: (r.durationSec / 60).round(),
           kcal: r.kcal,
+          session: _parse(r.detailsJson),
+          finishedEarly: r.status == 'aborted',
         ),
     ];
   }

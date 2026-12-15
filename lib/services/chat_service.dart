@@ -56,6 +56,7 @@ class ChatService {
     this.workoutBlock,
     this.timeBlock,
     this.streakBlock,
+    this.historyBlock,
     this.afterReply,
     this.onAiStatus,
     MediaPreparer? media,
@@ -85,6 +86,9 @@ class ChatService {
 
   /// Блок [КУРС]: сколько дней человек вёл рацион и какие дни пропущены.
   final Future<String> Function()? streakBlock;
+
+  /// Блок [ИСТОРИЯ ЗА ВСЁ ВРЕМЯ]: питание и тренировки с первого дня.
+  final Future<String> Function()? historyBlock;
 
   /// Вызывается после успешного ответа модели.
   final Future<void> Function()? afterReply;
@@ -163,6 +167,13 @@ class ChatService {
           system
             ..writeln()
             ..writeln(await streakBlock!());
+        } catch (_) {}
+      }
+      if (historyBlock != null) {
+        try {
+          system
+            ..writeln()
+            ..writeln(await historyBlock!());
         } catch (_) {}
       }
       if (batch.isNotEmpty) {

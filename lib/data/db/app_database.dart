@@ -19,11 +19,12 @@ part 'app_database.g.dart';
   ApiUsage,
   AppSettings,
   MealPlanItems,
+  CustomExercises,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
-  static const dbSchemaVersion = 3;
+  static const dbSchemaVersion = 4;
 
   @override
   int get schemaVersion => dbSchemaVersion;
@@ -42,6 +43,10 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             await m.createTable(mealPlanItems);
             await m.addColumn(diaryEntries, diaryEntries.planItemId);
+          }
+          if (from < 4) {
+            await m.addColumn(workoutResults, workoutResults.detailsJson);
+            await m.createTable(customExercises);
           }
         },
         beforeOpen: (details) async {

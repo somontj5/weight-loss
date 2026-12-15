@@ -170,6 +170,36 @@ class WorkoutResults extends Table {
   IntColumn get durationSec => integer().withDefault(const Constant(0))();
   IntColumn get kcal => integer().withDefault(const Constant(0))();
   TextColumn get note => text().nullable()();
+
+  /// (v4) Сценарий тренировки: JSON сессии (какие упражнения, что сделано,
+  /// пропущено, паузы). Пусто у ручных записей.
+  TextColumn get detailsJson => text().nullable()();
+}
+
+/// (v4) Свои упражнения: человек сам добавляет видео и описание.
+@DataClassName('CustomExercisesRow')
+class CustomExercises extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+
+  /// Описание: каждая строка — один шаг.
+  TextColumn get description => text().withDefault(const Constant(''))();
+  TextColumn get videoPath => text().nullable()();
+  TextColumn get posterPath => text().nullable()();
+
+  /// warmup | main | cooldown
+  TextColumn get role => text().withDefault(const Constant('main'))();
+
+  /// низкая | средняя | высокая
+  TextColumn get intensity => text().withDefault(const Constant('средняя'))();
+  IntColumn get minutes => integer().withDefault(const Constant(3))();
+  IntColumn get kcalPerMin => integer().withDefault(const Constant(5))();
+  TextColumn get muscles => text().withDefault(const Constant(''))();
+
+  /// Противопоказания через «;».
+  TextColumn get contraindications =>
+      text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime()();
 }
 
 /// Заполняется в части 2.

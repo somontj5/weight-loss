@@ -92,6 +92,7 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen> {
         pauses: s.pausesCount,
         pausedSec: s.pausedSec,
         finishedEarly: s.finishedEarly,
+        session: s,
       );
       if (!s.finishedEarly) await widget.planService.markDone();
     }

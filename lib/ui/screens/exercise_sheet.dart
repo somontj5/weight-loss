@@ -5,14 +5,15 @@ import 'package:weightloss/ui/theme/app_theme.dart';
 import 'package:weightloss/ui/widgets/exercise_video.dart';
 
 /// Карточка упражнения: видео, как делать, мышцы, нагрузка, противопоказания.
-/// Возвращает true, если человек нажал «Добавить в план».
-Future<bool?> showExerciseSheet(
+/// Возвращает 'add' («Добавить в план»), а у своих упражнений ещё 'edit'
+/// и 'delete'.
+Future<String?> showExerciseSheet(
   BuildContext context,
   Exercise e, {
   bool inPlan = false,
   String? blockedNote,
 }) {
-  return showModalBottomSheet<bool>(
+  return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -69,7 +70,7 @@ class ExerciseSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            const _H('Как делать'),
+            if (e.moves.isNotEmpty) const _H('Как делать'),
             for (var i = 0; i < e.moves.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -95,20 +96,24 @@ class ExerciseSheet extends StatelessWidget {
                   ],
                 ),
               ),
-            const SizedBox(height: 8),
-            const _H('Какие мышцы работают'),
-            Text(
-              e.muscles.join(', '),
-              style: const TextStyle(fontSize: 15, height: 1.35),
-            ),
+            if (e.muscles.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const _H('Какие мышцы работают'),
+              Text(
+                e.muscles.join(', '),
+                style: const TextStyle(fontSize: 15, height: 1.35),
+              ),
+            ],
+            if (!e.custom) ...[
+              const SizedBox(height: 14),
+              const _H('Нагрузка на суставы'),
+              Text(
+                e.jointLoad,
+                style: const TextStyle(fontSize: 15, height: 1.35),
+              ),
+            ],
             const SizedBox(height: 14),
-            const _H('Нагрузка на суставы'),
-            Text(
-              e.jointLoad,
-              style: const TextStyle(fontSize: 15, height: 1.35),
-            ),
-            const SizedBox(height: 14),
-            Container(
+            if (e.contraindications.isNotEmpty) Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -162,13 +167,46 @@ class ExerciseSheet extends StatelessWidget {
               ),
               onPressed: inPlan || blockedNote != null
                   ? null
-                  : () => Navigator.pop(context, true),
+                  : () => Navigator.pop(context, 'add'),
               child: Text(
                 inPlan ? 'Уже в плане' : 'Добавить в план',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
+            if (e.custom) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                      onPressed: () => Navigator.pop(context, 'edit'),
+                      child: const Text(
+                        'Изменить',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        foregroundColor: AppColors.danger,
+                      ),
+                      onPressed: () => Navigator.pop(context, 'delete'),
+                      child: const Text(
+                        'Удалить',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

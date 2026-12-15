@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:weightloss/data/media_store.dart';
 import 'package:weightloss/domain/entities/stored_message.dart';
 import 'package:weightloss/domain/repositories/repositories.dart';
 import 'package:weightloss/models/chat_message.dart';
@@ -10,8 +11,10 @@ import 'package:weightloss/services/chat_service.dart';
 /// Чат хранится в БД на устройстве; ответы идут через ChatService
 /// (ContextAssembler + Gemini).
 class ChatProvider extends ChangeNotifier {
-  ChatProvider(this._service, this._repo);
+  ChatProvider(this._service, this._repo, [MediaStore? media])
+    : _media = media ?? MediaStore();
 
+  final MediaStore _media;
   final ChatService _service;
   final ConversationRepository _repo;
   final ImagePicker _picker = ImagePicker();
@@ -128,7 +131,9 @@ class ChatProvider extends ChangeNotifier {
   Future<void> sendText(String text) async {
     final t = text.trim();
     if (t.isEmpty && _draftImages.isEmpty) return;
-    final images = List<String>.of(_draftImages);
+    // Фото из камеры и галереи лежат во временной папке: копируем в
+    // постоянную, чтобы система не стёрла их вместе с кэшем.
+    final images = await _media.persistAll(_draftImages);
     _draftImages.clear();
     final id = await _repo.addMessage(role: 'user', body: t, images: images);
     _messages.add(
@@ -140,7 +145,7 @@ class ChatProvider extends ChangeNotifier {
 
   Future<void> sendVoice(RecordedAudio audio) async {
     // фото из черновика уходят вместе с голосовым
-    final images = List<String>.of(_draftImages);
+    final images = await _media.persistAll(_draftImages);
     _draftImages.clear();
     final id = await _repo.addMessage(
       role: 'user',

@@ -37,7 +37,7 @@ class FittyApp extends StatelessWidget {
         Provider<AppDeps>.value(value: deps),
         ChangeNotifierProvider(create: (_) => AppState(deps)),
         ChangeNotifierProvider(
-          create: (_) => ChatProvider(deps.chat, deps.conversation)..load(),
+          create: (_) => ChatProvider(deps.chat, deps.conversation, deps.media)..load(),
         ),
         ChangeNotifierProvider(create: (_) => AudioPlayback()),
       ],

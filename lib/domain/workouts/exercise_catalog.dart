@@ -28,7 +28,15 @@ class Exercise {
     required this.minutesMin,
     required this.minutesMax,
     required this.role,
+    this.custom = false,
+    this.videoPath,
+    this.posterPath,
   });
+
+  /// Своё упражнение: человек сам загрузил видео и написал описание.
+  final bool custom;
+  final String? videoPath;
+  final String? posterPath;
 
   /// Идентификатор: «v» + номер видео + «_» + номер упражнения в видео.
   final String id;
@@ -60,20 +68,38 @@ class Exercise {
 
   /// Строка для ИИ: всё, что нужно, чтобы выбрать упражнение безопасно.
   String aiLine() =>
-      '$id | ${role.label} | $title | интенсивность $intensity, '
+      '$id | ${custom ? 'своё, ' : ''}${role.label} | $title | интенсивность $intensity, '
       'темп $tempo, нагрузка на суставы $jointLoad | '
       '$minutesMin–$minutesMax мин | $kcalMin–$kcalMax ккал/мин | '
       'мышцы: ${muscles.join(', ')} | '
-      'нельзя при: ${contraindications.join('; ')}';
+      'нельзя при: ${contraindications.isEmpty ? 'нет данных' : contraindications.join('; ')}'
+      '${custom && moves.isNotEmpty ? ' | как делать: ${_clip(moves.join(' '), 200)}' : ''}';
+
+  static String _clip(String t, int n) =>
+      t.length <= n ? t : '${t.substring(0, n - 1)}…';
 }
 
 class ExerciseCatalog {
   const ExerciseCatalog._();
 
+  static List<Exercise> _custom = const [];
+
+  /// Свои упражнения человека (подставляет CustomExerciseService).
+  static void setCustom(List<Exercise> list) => _custom = List.unmodifiable(list);
+
+  static List<Exercise> get custom => _custom;
+
+  /// Встроенные + свои упражнения.
+  static List<Exercise> get all => [...builtin, ..._custom];
+
   static Exercise? byId(String? id) {
     if (id == null) return null;
-    for (final e in all) {
-      if (e.id == id.trim()) return e;
+    final t = id.trim();
+    for (final e in builtin) {
+      if (e.id == t) return e;
+    }
+    for (final e in _custom) {
+      if (e.id == t) return e;
     }
     return null;
   }
@@ -102,7 +128,7 @@ class ExerciseCatalog {
     return b.toString().trimRight();
   }
 
-  static const all = <Exercise>[
+  static const builtin = <Exercise>[
     // ---------- видео 1 ----------
     Exercise(
       id: 'v1_1',

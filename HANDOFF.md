@@ -116,3 +116,15 @@
 - Подпись: НОВЫЙ релизный ключ (/home/user/fitty-signing/fitty-release.jks, alias fitty, SHA-256 43:8A:D3:C5:...:AA:0B). Старый debug-ключ потерян, поэтому поверх старых APK не ставится: удалить старую версию (сначала выгрузить данные).
 - CI (build_apk.yml): Flutter закреплён на 3.35.4 (иначе Gradle 8.12 < 9.3.1). Для подписи в CI нужны секреты FITTY_KEYSTORE_BASE64, FITTY_STORE_PASSWORD, FITTY_KEY_PASSWORD, FITTY_KEY_ALIAS (токен сессии не смог их записать, 403), без них CI подпишет debug-ключом.
 - Не проверено на телефоне: выбор видео, импорт ZIP, музыка.
+
+# HANDOFF 5: История за всё время, ZIP-выгрузка/загрузка, свои упражнения, подпись
+
+- БД v4: workout_results.details_json (сценарий тренировки), таблица custom_exercises; планы по дням архивируются в workouts.
+- HistoryBlock даёт ИИ историю питания и тренировок за всё время ([ИСТОРИЯ ЗА ВСЁ ВРЕМЯ]).
+- Выгрузка: ZIP (data.json + files/...). Загрузка: ZIP или старый JSON, заменяет текущие данные.
+- Каталог: свои упражнения (видео + описание), CustomExerciseService.
+- Подпись: релизный ключ /home/user/fitty-signing/fitty-release.jks (key.properties в android/, в git не попадает).
+  Секреты GitHub (FITTY_KEYSTORE_BASE64, FITTY_STORE_PASSWORD, FITTY_KEY_PASSWORD, FITTY_KEY_ALIAS) не заданы: токен без прав.
+  Без них CI подписывает debug-ключом. Релизные APK собраны локально.
+- CI: Flutter закреплён на 3.35.4 (Gradle 8.12).
+- Не проверено на телефоне: выбор видео, импорт ZIP, музыка.

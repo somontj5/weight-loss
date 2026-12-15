@@ -1,141 +1,80 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import 'package:weightloss/app_deps.dart';
-import 'package:weightloss/services/ai/fitty_persona.dart';
-import 'package:weightloss/ui/providers/app_state.dart';
-import 'package:weightloss/ui/providers/chat_provider.dart';
-import 'package:weightloss/ui/screens/home_shell.dart';
-import 'package:weightloss/ui/screens/onboarding_screen.dart';
-import 'package:weightloss/services/audio_playback.dart';
-import 'package:weightloss/domain/notifications/notification_models.dart';
-import 'package:weightloss/ui/nav.dart';
-import 'package:weightloss/ui/theme/app_theme.dart';
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      systemNavigationBarColor: AppColors.bg,
-      systemNavigationBarIconBrightness: Brightness.dark,
-    ),
-  );
-  runApp(FittyApp(deps: AppDeps.create()));
+  runApp(const MyApp());
 }
 
-class FittyApp extends StatelessWidget {
-  const FittyApp({super.key, required this.deps});
-
-  final AppDeps deps;
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        Provider<AppDeps>.value(value: deps),
-        ChangeNotifierProvider(create: (_) => AppState(deps)),
-        ChangeNotifierProvider(
-          create: (_) => ChatProvider(deps.chat, deps.conversation, deps.media)..load(),
-        ),
-        ChangeNotifierProvider(create: (_) => AudioPlayback()),
-      ],
-      child: MaterialApp(
-        title: 'Fitty',
-        builder: clampTextScale,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        home: const _Root(),
+    return MaterialApp(
+      title: 'Flutter Demo',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
       ),
+      home: const MyHomePage(),
     );
   }
 }
 
-/// Решает, что показать: регистрацию или основное приложение.
-class _Root extends StatefulWidget {
-  const _Root();
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key});
 
   @override
-  State<_Root> createState() => _RootState();
+  State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _RootState extends State<_Root> with WidgetsBindingObserver {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final app = context.read<AppState>();
-      await app.deps.keys.load();
-      await app.load();
-      app.deps.ration.maintain();
-      await _initNotifications();
+class _MyHomePageState extends State<MyHomePage> {
+  int _counter = 0;
+
+  void _incrementCounter() {
+    setState(() {
+      _counter++;
     });
   }
 
   @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && mounted) {
-      // новый день, изменённая запись еды: расписание обновляем
-      final deps = context.read<AppState>().deps;
-      deps.notifications.reschedule();
-      deps.ration.maintain();
-    }
-  }
-
-  Future<void> _initNotifications() async {
-    final app = context.read<AppState>();
-    final n = app.deps.notifications;
-    final chat = context.read<ChatProvider>();
-    n.onOpenSlot = (slot) {
-      if (slot == NotifSlot.planReady) {
-        homeTab.value = 2;
-        return;
-      }
-      homeTab.value = 0;
-      chat.postOpener(n.opener(slot));
-    };
-    await n.init();
-    if (app.onboarded && (await n.prefs()).enabled) {
-      if (await n.ensurePermission()) await n.reschedule();
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final app = context.watch<AppState>();
-    if (!app.loaded) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    if (!app.onboarded) {
-      return OnboardingScreen(
-        key: const ValueKey('onboarding'),
-        onDone: (profile, norm, weeks) async {
-          final chat = context.read<ChatProvider>();
-          final notif = context.read<AppState>().deps.notifications;
-          await chat.postFitty(
-            FittyPersona.welcome(
-              name: profile.name,
-              kcal: norm.kcal,
-              proteinG: norm.proteinG,
-              fatG: norm.fatG,
-              carbsG: norm.carbsG,
-              weeks: weeks,
-              paceAdjusted: norm.paceAdjusted,
-              effectiveWeeks: norm.effectiveWeeks,
-            ),
-          );
-          if (await notif.ensurePermission()) await notif.reschedule();
-        },
-      );
-    }
-    return const HomeShell();
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: const Text('Flutter Demo'),
+        centerTitle: true,
+      ),
+      body: SafeArea(
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24.0),
+                child: Text(
+                  'You have pushed the button this many times:',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                '$_counter',
+                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _incrementCounter,
+        tooltip: 'Increment',
+        child: const Icon(Icons.add),
+      ),
+    );
   }
 }

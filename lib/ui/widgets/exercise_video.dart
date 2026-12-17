@@ -77,21 +77,45 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
   @override
   Widget build(BuildContext context) {
     final c = _c;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(widget.borderRadius),
-      child: AspectRatio(
-        aspectRatio: 360 / 336,
-        child: ColoredBox(
-          color: AppColors.surface,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              _poster(widget.exercise, const SizedBox.shrink()),
-              if (_ready && c != null) VideoPlayer(c),
-            ],
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Кадр 3:4 (фигура по центру), но не выше ~42% экрана.
+        final maxH = MediaQuery.sizeOf(context).height * 0.42;
+        var w = box.maxWidth.isFinite ? box.maxWidth : 252.0;
+        var h = w * 336 / 252;
+        if (h > maxH) {
+          h = maxH;
+          w = h * 252 / 336;
+        }
+        return Center(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(widget.borderRadius),
+            child: SizedBox(
+              width: w,
+              height: h,
+              child: ColoredBox(
+                color: AppColors.surface,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _poster(widget.exercise, const SizedBox.shrink()),
+                    if (_ready && c != null)
+                      FittedBox(
+                        fit: BoxFit.cover,
+                        clipBehavior: Clip.hardEdge,
+                        child: SizedBox(
+                          width: c.value.size.width,
+                          height: c.value.size.height,
+                          child: VideoPlayer(c),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -109,7 +133,7 @@ class ExerciseThumb extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: SizedBox(
         width: width,
-        height: width * 336 / 360,
+        height: width * 336 / 252,
         child: _poster(
           exercise,
           const ColoredBox(

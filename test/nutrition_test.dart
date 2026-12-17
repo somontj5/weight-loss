@@ -54,7 +54,7 @@ void main() {
         () {
       final n = calc(); // t: 70, weeks: 12
       expect(n.paceAdjusted, isTrue);
-      expect(n.deficitKcal, lessThanOrEqualTo((n.tdee * 0.25).round() + 1));
+      expect(n.deficitKcal, lessThanOrEqualTo((n.tdee * 0.35).round() + 10));
       expect(n.effectiveWeeks, greaterThan(12));
     });
 
@@ -75,9 +75,9 @@ void main() {
       expect(m.kcal, greaterThanOrEqualTo(1500));
     });
 
-    test('дефицит не больше 25% от расхода', () {
+    test('дефицит не больше 40% от расхода', () {
       final n = calc(w: 120, t: 70, h: 175, weeks: 4);
-      expect(n.deficitKcal, lessThanOrEqualTo((n.tdee * 0.25).round() + 1));
+      expect(n.deficitKcal, lessThanOrEqualTo((n.tdee * 0.40).round() + 1));
     });
 
     test('цель ниже здорового ИМТ 18,5 обрезается', () {

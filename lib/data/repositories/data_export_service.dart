@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
+
 import 'package:archive/archive_io.dart';
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
@@ -266,7 +268,8 @@ class DataExportService {
       return await _import(data, zip);
     } on ImportException {
       rethrow;
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('import failed: $e\n$st');
       throw const ImportException('Не удалось прочитать файл');
     } finally {
       try {
@@ -277,9 +280,11 @@ class DataExportService {
 
   static Map<String, dynamic> _decodeJson(List<int> bytes) {
     try {
-      final m = jsonDecode(utf8.decode(bytes, allowMalformed: true));
+      var text = utf8.decode(bytes, allowMalformed: true);
+      if (text.startsWith('\uFEFF')) text = text.substring(1);
+      final m = jsonDecode(text);
       if (m is Map<String, dynamic> &&
-          m['app'] == 'Fitty' &&
+          m['app'].toString().toLowerCase() == 'fitty' &&
           m['tables'] is Map) {
         return m;
       }

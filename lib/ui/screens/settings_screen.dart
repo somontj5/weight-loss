@@ -479,7 +479,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               autocorrect: false,
               enableSuggestions: false,
               decoration: const InputDecoration(
-                hintText: 'AIzaSy...',
+                hintText: 'AIzaSy... или AQ.Ab...',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -512,10 +512,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final r = await KeyStore.validate(k);
       if (r == true) {
         good.add(k);
-      } else if (r == false) {
+      } else if (r == false && KeyStore.isClassic(k)) {
         bad++;
       } else {
-        // сеть не дала проверить: ключ сохраняем, проверится при ответе
+        // сеть или формат ключа не позволили проверить: сохраняем,
+        // настоящая проверка случится при первом ответе Fitty
         good.add(k);
         unknown++;
       }
@@ -529,7 +530,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         'Добавлено: $added',
         if (good.length > added) 'уже были: ${good.length - added}',
         if (bad > 0) 'не подошло: $bad',
-        if (unknown > 0) 'без проверки (нет сети): $unknown',
+        if (unknown > 0) 'без предварительной проверки: $unknown',
       ].join(', '),
     );
   }

@@ -40,17 +40,25 @@ class KeyStore extends ChangeNotifier {
   }
 
   /// Достаёт ключи из свободного текста: через пробел, запятую, перенос.
+  static final _edge = RegExp(r'''^["'`(\[<]+|["'`)\]>.]+$''');
+
   static List<String> parse(String text) {
     final out = <String>[];
     for (final p in text.split(RegExp(r'[\s,;]+'))) {
-      final k = p.trim();
-      if (k.length >= 20 && RegExp(r'^[A-Za-z0-9_\-]+$').hasMatch(k) &&
+      // убираем кавычки/скобки по краям и точку в конце фразы
+      var k = p.trim().replaceAll(_edge, '');
+      // Новые ключи Google начинаются с «AQ.» и содержат точку.
+      if (k.length >= 16 &&
+          RegExp(r'^[A-Za-z0-9_\-.~]+$').hasMatch(k) &&
           !out.contains(k)) {
         out.add(k);
       }
     }
     return out;
   }
+
+  /// Классический ключ Google AI Studio.
+  static bool isClassic(String k) => k.startsWith('AIza');
 
   Future<void> load() async {
     try {

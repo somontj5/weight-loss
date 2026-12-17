@@ -99,7 +99,9 @@ class NutritionCalculator {
       final w = max(weeks, 1);
       final desired = toLose * kcalPerKg / (w * 7);
       final byRate = maxWeeklyLossKg(weightKg) * kcalPerKg / 7;
-      final byShare = tdee * 0.25;
+      // Доля от нормы, которую безопасно урезать: при лишнем весе больше.
+      final bmi = weightKg / pow(heightCm / 100, 2);
+      final byShare = tdee * (bmi >= 30 ? 0.40 : bmi >= 25 ? 0.35 : 0.25);
       final byFloor = max(tdee - floor, 0.0);
       final cap = [byRate, byShare, byFloor, 1000.0].reduce(min);
       deficit = min(desired, cap);

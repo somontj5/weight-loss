@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:weightloss/app_deps.dart';
 import 'package:weightloss/domain/streak/streak_calc.dart';
@@ -24,6 +25,25 @@ class _StreakCardState extends State<StreakCard> {
   StreakService? _service;
   ChatProvider? _chat;
   int _lastMessages = -1;
+  bool _collapsed = true;
+  static const _prefCollapsed = 'streak_card_collapsed';
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      final v = p.getBool(_prefCollapsed);
+      if (v != null && mounted) setState(() => _collapsed = v);
+    }).catchError((_) {});
+  }
+
+  Future<void> _toggle() async {
+    setState(() => _collapsed = !_collapsed);
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setBool(_prefCollapsed, _collapsed);
+    } catch (_) {}
+  }
 
   @override
   void didChangeDependencies() {
@@ -94,6 +114,8 @@ class _StreakCardState extends State<StreakCard> {
       state: _s,
       onTapDay: _tellAbout,
       onPickMissed: _pickMissed,
+      collapsed: _collapsed,
+      onToggle: _toggle,
     );
   }
 }
@@ -105,7 +127,12 @@ class StreakCardView extends StatelessWidget {
     required this.state,
     required this.onTapDay,
     required this.onPickMissed,
+    this.collapsed = false,
+    this.onToggle,
   });
+
+  final bool collapsed;
+  final VoidCallback? onToggle;
 
   final StreakState state;
   final void Function(DateTime day) onTapDay;
@@ -120,7 +147,8 @@ class StreakCardView extends StatelessWidget {
     final sub = StreakText.subtitle(s);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding:
+          EdgeInsets.fromLTRB(16, collapsed ? 6 : 12, 16, collapsed ? 6 : 12),
       decoration: const BoxDecoration(
         color: AppColors.card,
         border: Border(bottom: BorderSide(color: AppColors.border, width: 1.5)),
@@ -128,91 +156,109 @@ class StreakCardView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                constraints: const BoxConstraints(minWidth: 52),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: s.current > 0 ? AppColors.primary : AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  '${s.current}',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: AppFonts.display,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    height: 1.1,
-                    color: s.current > 0 ? Colors.white : AppColors.textSoft,
+          InkWell(
+            onTap: onToggle,
+            borderRadius: BorderRadius.circular(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  constraints: const BoxConstraints(minWidth: 52),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color:
+                        s.current > 0 ? AppColors.primary : AppColors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    '${s.current}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: AppFonts.display,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      height: 1.1,
+                      color: s.current > 0 ? Colors.white : AppColors.textSoft,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.text,
-                      ),
-                    ),
-                    if (sub.isNotEmpty)
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        sub,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: s.atRisk ? AppColors.accentDark : AppColors.textSoft,
+                        title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.text,
                         ),
                       ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              for (final d in s.week)
-                Expanded(
-                  child: _DayDot(
-                    label: _wdShort[d.date.weekday - 1],
-                    mark: d,
-                    onTap: d.missed ? () => onTapDay(d.date) : null,
+                      if (sub.isNotEmpty)
+                        Text(
+                          sub,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: s.atRisk
+                                ? AppColors.accentDark
+                                : AppColors.textSoft,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-            ],
-          ),
-          if (s.hasMissed) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: onPickMissed,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.accentDark,
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                  minimumSize: const Size(48, 40),
-                  tapTargetSize: MaterialTapTargetSize.padded,
-                  textStyle: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
+                if (onToggle != null)
+                  Icon(
+                    collapsed
+                        ? Icons.keyboard_arrow_down_rounded
+                        : Icons.keyboard_arrow_up_rounded,
+                    color: AppColors.textSoft,
                   ),
-                ),
-                child: Text(
-                  s.missedDays.length == 1
-                      ? 'Дописать пропущенный день'
-                      : 'Дописать пропущенные дни (${s.missedDays.length})',
-                ),
-              ),
+              ],
             ),
+          ),
+          if (!collapsed) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (final d in s.week)
+                  Expanded(
+                    child: _DayDot(
+                      label: _wdShort[d.date.weekday - 1],
+                      mark: d,
+                      onTap: d.missed ? () => onTapDay(d.date) : null,
+                    ),
+                  ),
+              ],
+            ),
+            if (s.hasMissed) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: onPickMissed,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.accentDark,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                    minimumSize: const Size(48, 40),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  child: Text(
+                    s.missedDays.length == 1
+                        ? 'Дописать пропущенный день'
+                        : 'Дописать пропущенные дни (${s.missedDays.length})',
+                  ),
+                ),
+              ),
+            ],
           ],
         ],
       ),
@@ -243,14 +289,16 @@ class _DayDot extends StatelessWidget {
     } else if (missed) {
       fill = AppColors.accentSoft;
       line = AppColors.accent;
-      inner = const Icon(Icons.add_rounded, size: 20, color: AppColors.accentDark);
+      inner =
+          const Icon(Icons.add_rounded, size: 20, color: AppColors.accentDark);
     } else if (today) {
       line = AppColors.primary;
     }
 
     return Semantics(
       button: onTap != null,
-      label: '$label, ${done ? 'записан' : missed ? 'пропущен, нажми, чтобы дописать' : today ? 'сегодня' : 'нет данных'}',
+      label:
+          '$label, ${done ? 'записан' : missed ? 'пропущен, нажми, чтобы дописать' : today ? 'сегодня' : 'нет данных'}',
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
@@ -371,7 +419,8 @@ class StreakText {
           : 'Запиши сегодняшнюю еду, и курс пойдёт';
     }
     if (s.atRisk) return 'Сегодня ещё пусто. Запиши еду, чтобы не сбиться';
-    if (s.best > s.current) return 'Лучший курс: ${s.best} ${StreakCalc.daysWord(s.best)}';
+    if (s.best > s.current)
+      return 'Лучший курс: ${s.best} ${StreakCalc.daysWord(s.best)}';
     return 'Это твой лучший курс';
   }
 

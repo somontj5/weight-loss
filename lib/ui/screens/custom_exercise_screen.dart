@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:video_player/video_player.dart';
 
 import 'package:weightloss/domain/workouts/custom_exercises.dart';
 import 'package:weightloss/domain/workouts/exercise_catalog.dart';
@@ -31,6 +35,7 @@ class _CustomExerciseScreenState extends State<CustomExerciseScreen> {
   String? _video;
   String? _poster;
   bool _saving = false;
+  bool _kcalEdited = false;
   String? _error;
 
   @override
@@ -44,6 +49,7 @@ class _CustomExerciseScreenState extends State<CustomExerciseScreen> {
       _contra.text = e.contraindications.join('; ');
       _minutes.text = '${e.minutesMax - 2 < 1 ? 1 : e.minutesMax - 2}';
       _kcal.text = '${e.kcalMin}';
+      _kcalEdited = true;
       _role = e.role;
       _intensity = e.intensity;
       _video = e.videoPath;
@@ -60,15 +66,77 @@ class _CustomExerciseScreenState extends State<CustomExerciseScreen> {
   }
 
   Future<void> _pickVideo() async {
-    final r = await FilePicker.pickFiles(type: FileType.video);
-    final path = r?.files.single.path;
-    if (path != null) setState(() => _video = path);
+    final how = await showModalBottomSheet<String>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.video_library_rounded),
+              title: const Text('Видео из галереи'),
+              onTap: () => Navigator.pop(c, 'gallery'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.videocam_rounded),
+              title: const Text('Снять видео'),
+              onTap: () => Navigator.pop(c, 'camera'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.folder_open_rounded),
+              title: const Text('Файл из памяти телефона'),
+              onTap: () => Navigator.pop(c, 'file'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (how == null) return;
+    String? path;
+    try {
+      if (how == 'file') {
+        final r = await FilePicker.pickFiles(type: FileType.video);
+        path = r?.files.single.path;
+      } else {
+        final x = await ImagePicker().pickVideo(
+          source: how == 'camera' ? ImageSource.camera : ImageSource.gallery,
+          maxDuration: const Duration(minutes: 3),
+        );
+        path = x?.path;
+      }
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Не получилось открыть видео. Проверь доступ к файлам.');
+      return;
+    }
+    if (path != null && mounted) {
+      setState(() {
+        _video = path;
+        _error = null;
+      });
+    }
   }
 
   Future<void> _pickPoster() async {
     final r = await FilePicker.pickFiles(type: FileType.image);
     final path = r?.files.single.path;
     if (path != null) setState(() => _poster = path);
+  }
+
+  void _setIntensity(String i) {
+    setState(() {
+      _intensity = i;
+      // подставляем типичный расход, пока человек не ввёл свой
+      if (!_kcalEdited) {
+        _kcal.text = i == 'низкая' ? '3' : i == 'высокая' ? '8' : '5';
+      }
+    });
+  }
+
+  void _addContra(String z) {
+    final cur = _contra.text.trim();
+    final have = cur.split(';').map((e) => e.trim().toLowerCase());
+    if (have.contains(z)) return;
+    setState(() => _contra.text = cur.isEmpty ? z : '$cur; $z');
   }
 
   Future<void> _save() async {
@@ -192,13 +260,25 @@ class _CustomExerciseScreenState extends State<CustomExerciseScreen> {
               ),
             ),
             _label('Видео упражнения'),
+            if (_video != null) ...[
+              _VideoPreview(key: ValueKey(_video), path: _video!),
+              const SizedBox(height: 8),
+            ],
             _fileRow(
-              title: 'Файл с телефона',
+              title: 'Галерея, камера или файл',
               path: _video,
               icon: Icons.videocam_rounded,
               onPick: _pickVideo,
               onClear: () => setState(() => _video = null),
             ),
+            if (_video == null)
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text(
+                  'Без видео тоже можно: в плеере будет только описание.',
+                  style: TextStyle(fontSize: 13, color: AppColors.textSoft),
+                ),
+              ),
             _label('Обложка (необязательно)'),
             _fileRow(
               title: 'Картинка для списка',
@@ -238,7 +318,7 @@ class _CustomExerciseScreenState extends State<CustomExerciseScreen> {
                   ChoiceChip(
                     label: Text(i),
                     selected: _intensity == i,
-                    onSelected: (_) => setState(() => _intensity = i),
+                    onSelected: (_) => _setIntensity(i),
                   ),
               ],
             ),
@@ -248,9 +328,20 @@ class _CustomExerciseScreenState extends State<CustomExerciseScreen> {
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(hintText: '3'),
             ),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final m in const [1, 2, 3, 5, 10])
+                  ActionChip(
+                    label: Text('$m мин'),
+                    onPressed: () => setState(() => _minutes.text = '$m'),
+                  ),
+              ],
+            ),
             _label('Расход, ккал в минуту'),
             TextField(
               controller: _kcal,
+              onChanged: (_) => _kcalEdited = true,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(hintText: '5'),
             ),
@@ -269,6 +360,25 @@ class _CustomExerciseScreenState extends State<CustomExerciseScreen> {
               decoration: const InputDecoration(
                 hintText: 'боли в коленях; головокружение',
               ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final z in const [
+                  'колени',
+                  'поясница',
+                  'плечи',
+                  'тазобедренные суставы',
+                  'стопы',
+                  'головокружение',
+                ])
+                  ActionChip(
+                    label: Text(z),
+                    avatar: const Icon(Icons.add_rounded, size: 16),
+                    onPressed: () => _addContra(z),
+                  ),
+              ],
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
@@ -298,6 +408,77 @@ class _CustomExerciseScreenState extends State<CustomExerciseScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Небольшой зацикленный просмотр выбранного видео прямо в форме.
+class _VideoPreview extends StatefulWidget {
+  const _VideoPreview({super.key, required this.path});
+  final String path;
+
+  @override
+  State<_VideoPreview> createState() => _VideoPreviewState();
+}
+
+class _VideoPreviewState extends State<_VideoPreview> {
+  VideoPlayerController? _c;
+  bool _ok = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    try {
+      final c = VideoPlayerController.file(
+        File(widget.path),
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
+      _c = c;
+      await c.initialize();
+      await c.setLooping(true);
+      await c.setVolume(0);
+      await c.play();
+      if (mounted) setState(() => _ok = true);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    final h = MediaQuery.sizeOf(context).height * 0.32;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        height: h,
+        width: double.infinity,
+        color: Colors.black,
+        alignment: Alignment.center,
+        child: _ok && c != null
+            ? AspectRatio(
+                aspectRatio: c.value.aspectRatio == 0 ? 1 : c.value.aspectRatio,
+                child: VideoPlayer(c),
+              )
+            : Text(
+                _failed
+                    ? 'Предпросмотр недоступен, видео всё равно сохранится'
+                    : 'Загружаю видео...',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white70, fontSize: 13),
+              ),
       ),
     );
   }

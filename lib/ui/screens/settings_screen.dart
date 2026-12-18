@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
+import 'package:weightloss/services/ai/fitty_persona.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:weightloss/data/repositories/data_export_service.dart';
@@ -444,6 +445,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               _Btn(
+                'Промт для Fitty (как с тобой говорить)',
+                Icons.psychology_alt_rounded,
+                _editPrompt,
+                enabled: !_busy,
+              ),
+              const SizedBox(height: 8),
+              _Btn(
                 'Добавить ключи Gemini',
                 Icons.vpn_key_rounded,
                 _addKeys,
@@ -454,6 +462,68 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _editPrompt() async {
+    final app = context.read<AppState>();
+    final cur = await app.deps.settings.get(FittyPersona.userPromptKey) ?? '';
+    if (!mounted) return;
+    final c = TextEditingController(text: cur);
+    final res = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Промт для Fitty'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Напиши, как Fitty должен с тобой разговаривать и что учитывать: тон, строгость, юмор, темы, твои правила. Это добавляется к его характеру. Формат ответов и правила безопасности остаются прежними.',
+                style: TextStyle(fontSize: 14),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: c,
+                minLines: 5,
+                maxLines: 12,
+                maxLength: FittyPersona.userPromptMax,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  hintText:
+                      'Например: Говори мягче, без давления. Я вегетарианка. Шути иногда. Напоминай про воду.',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Отмена'),
+          ),
+          if (cur.isNotEmpty)
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, ''),
+              child: const Text('Сбросить'),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, c.text.trim()),
+            child: const Text('Сохранить'),
+          ),
+        ],
+      ),
+    );
+    c.dispose();
+    if (res == null || !mounted) return;
+    if (res.isEmpty) {
+      await app.deps.settings.remove(FittyPersona.userPromptKey);
+      _toast('Свой промт убран');
+    } else {
+      await app.deps.settings.set(FittyPersona.userPromptKey, res);
+      _toast('Сохранено, со следующего сообщения Fitty учтёт');
+    }
   }
 
   Future<void> _addKeys() async {

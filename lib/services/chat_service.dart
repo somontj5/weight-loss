@@ -52,6 +52,7 @@ class ChatService {
     required this.contextConfig,
     this.calc,
     this.onScheduleDirty,
+    this.userPrompt,
     this.coachBlock,
     this.workoutBlock,
     this.timeBlock,
@@ -76,6 +77,7 @@ class ChatService {
   final Future<void> Function()? onScheduleDirty;
 
   /// Блок [ДАННЫЕ ДЛЯ ТРЕНЕРА]: только факты, решает модель.
+  final Future<String?> Function()? userPrompt;
   final Future<String> Function()? coachBlock;
 
   /// Блоки [КАТАЛОГ УПРАЖНЕНИЙ] и [ПЛАН ТРЕНИРОВКИ].
@@ -139,6 +141,16 @@ class ChatService {
           system
             ..writeln()
             ..writeln(await calc!.codeBlock());
+        } catch (_) {}
+      }
+      if (userPrompt != null) {
+        try {
+          final extra = (await userPrompt!())?.trim() ?? '';
+          if (extra.isNotEmpty) {
+            system
+              ..writeln()
+              ..writeln(FittyPersona.userPromptBlock(extra));
+          }
         } catch (_) {}
       }
       if (coachBlock != null) {

@@ -10,6 +10,7 @@ import 'package:weightloss/data/repositories/usage_repository.dart';
 import 'package:weightloss/domain/context/context_assembler.dart';
 import 'package:weightloss/data/repositories/diary_repository_impl.dart';
 import 'package:weightloss/data/repositories/settings_repository_impl.dart';
+import 'package:weightloss/services/ai/fitty_persona.dart';
 import 'package:weightloss/domain/actions/action_dispatcher.dart';
 import 'package:weightloss/domain/actions/set_activity_handler.dart';
 import 'package:weightloss/domain/context/part2_stubs.dart';
@@ -206,6 +207,7 @@ class AppDeps {
       dispatcher: dispatcher,
       calc: diaryCalc,
       onScheduleDirty: notifications.reschedule,
+      userPrompt: () => settings.get(FittyPersona.userPromptKey),
       coachBlock: workoutLog.block,
       workoutBlock: () async {
         await customExercises.ensureLoaded();

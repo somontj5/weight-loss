@@ -82,10 +82,15 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
         // Кадр 3:4 (фигура по центру), но не выше ~42% экрана.
         final maxH = MediaQuery.sizeOf(context).height * 0.42;
         var w = box.maxWidth.isFinite ? box.maxWidth : 252.0;
-        var h = w * 336 / 252;
+        var aspect = 252 / 336;
+        if (widget.exercise.custom && _ready && c != null) {
+          final a = c.value.aspectRatio;
+          if (a > 0) aspect = a;
+        }
+        var h = w / aspect;
         if (h > maxH) {
           h = maxH;
-          w = h * 252 / 336;
+          w = h * aspect;
         }
         return Center(
           child: ClipRRect(
@@ -101,7 +106,7 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
                     _poster(widget.exercise, const SizedBox.shrink()),
                     if (_ready && c != null)
                       FittedBox(
-                        fit: BoxFit.cover,
+                        fit: widget.exercise.custom ? BoxFit.contain : BoxFit.cover,
                         clipBehavior: Clip.hardEdge,
                         child: SizedBox(
                           width: c.value.size.width,
